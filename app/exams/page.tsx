@@ -39,8 +39,9 @@ function ExamDateCard({ item }: { item: UpdateView }) {
   );
 }
 
-// Read on each request: colleges, exam-date updates and open tests change without a deploy
-export const dynamic = "force-dynamic";
+// Cached and rebuilt in the background at most every 5 minutes (colleges, exam-date updates and open
+// tests change rarely; an ended test or a passed deadline drops off within 5 minutes)
+export const revalidate = 300;
 
 const TITLE = `Entrance exams: colleges by exam | ${SITE_NAME}`;
 const DESCRIPTION =

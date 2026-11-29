@@ -1,5 +1,6 @@
 // Reads VERIFIED "Latest updates" items whose deadline is today or later (or not given). Server only.
 // Draft and expired items never leave this file; internalNotes is omitted in the query itself.
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { todayIst, type UpdateView } from "./format";
 
@@ -43,3 +44,7 @@ export async function latestUpdates(take = 4): Promise<{ items: UpdateView[]; to
   const all = await openUpdates();
   return { items: all.slice(0, take), total: all.length };
 }
+
+/** The same list as openUpdates(), cached for 5 minutes (for /updates, which stays dynamic because its
+ *  filters come from the URL). Only VERIFIED, not-expired items; plain values only. */
+export const openUpdatesCached = unstable_cache(openUpdates, ["open-updates"], { revalidate: 300, tags: ["updates"] });

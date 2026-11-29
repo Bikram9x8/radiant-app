@@ -6,6 +6,12 @@ export default withAuth(
     const token = req.nextauth.token;
     const path = req.nextUrl.pathname;
 
+    // Homepage: logged-in visitors go to their dashboard (this used to happen inside app/page.tsx,
+    // which made the homepage render fresh for everyone; now the page itself can be cached)
+    if (path === "/") {
+      return token ? NextResponse.redirect(new URL("/dashboard", req.url)) : NextResponse.next();
+    }
+
     // Admin-only routes
     if (path.startsWith("/admin")) {
       if (!token || token.role !== "ADMIN") {
@@ -32,7 +38,8 @@ export default withAuth(
   },
   {
     callbacks: {
-      authorized: ({ token }) => !!token,
+      // "/" is public: logged-out visitors see the homepage. Every other matched route needs a login.
+      authorized: ({ token, req }) => req.nextUrl.pathname === "/" || !!token,
     },
     pages: {
       signIn: "/login",
@@ -42,6 +49,7 @@ export default withAuth(
 
 export const config = {
   matcher: [
+    "/",
     "/dashboard/:path*",
     "/admin/:path*",
     "/company/:path*",
