@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { getServerSession } from "next-auth/next";
 import { absoluteUrl } from "@/lib/site";
-import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import s from "@/components/landing/landing.module.css";
 import Hero from "@/components/landing/Hero";
@@ -34,16 +31,15 @@ export const metadata: Metadata = {
   openGraph: { type: "website", url: absoluteUrl("/"), title: HOME_TITLE, description: HOME_DESCRIPTION, siteName: "Radiant Educations", locale: "en_IN" },
 };
 
+// Cached and rebuilt in the background at most every 5 minutes (the same page for every visitor).
+// Logged-in visitors are sent to /dashboard by middleware.ts before this page is served, so the page
+// itself reads no cookies or headers. Only VERIFIED / approved data is queried, as before.
+export const revalidate = 300;
+
 // Homepage (Phase 2 "Teal + Coral", radiant-design/home-teal-coral.html).
-// Logged-in visitors go to their dashboard. Colleges, course chips, guides and the career test are
-// sample or "Coming soon" (clearly marked); "Recently added" is real data.
+// Logged-in visitors go to their dashboard (middleware.ts). Colleges, course chips, guides and the career
+// test are sample or "Coming soon" (clearly marked); "Recently added" is real data.
 export default async function Home() {
-  const session = await getServerSession(authOptions);
-
-  if (session?.user) {
-    redirect("/dashboard");
-  }
-
   const latestOpportunities = await prisma.opportunity.findMany({
     // School posts are left out while School Education is switched off
     // Ended tests are left out too (lib/test-posts.ts); AND keeps notSchoolWhere's own NOT intact

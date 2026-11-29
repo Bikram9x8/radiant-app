@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SHOW_UPDATES } from "@/lib/features";
-import { openUpdates } from "@/lib/updates/data";
+import { openUpdatesCached } from "@/lib/updates/data";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import UpdateCard from "@/components/updates/UpdateCard";
 import u from "@/components/updates/updates.module.css";
 
-// Read on each request, so an item disappears the day after its deadline
-export const dynamic = "force-dynamic";
+// Rendered on each request (the Type/For filters come from the URL); the list itself comes from a
+// 5-minute cache (openUpdatesCached), so an item disappears within 5 minutes after its deadline day
 
 const TITLE = `Latest updates: internships and PhDs | ${SITE_NAME}`;
 const DESCRIPTION =
@@ -32,7 +32,7 @@ const options = (values: (string | null)[]) => [...new Set(values.filter((v): v 
 // (they work without JavaScript); expired items never show.
 export default async function UpdatesPage({ searchParams }: Props) {
   if (!SHOW_UPDATES) notFound(); // also checked in the layout; this keeps the database untouched
-  const all = await openUpdates();
+  const all = await openUpdatesCached(); // cached for 5 minutes (lib/updates/data.ts)
   const sp = await searchParams;
   const types = options(all.map((x) => x.type));
   const whos = options(all.map((x) => x.forWho));
