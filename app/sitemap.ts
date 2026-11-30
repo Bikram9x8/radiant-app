@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { allPosts } from "@/lib/blog";
 import { verifiedCountries, verifiedExams } from "@/lib/abroad";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_SCHOOL, SHOW_UPDATES } from "@/lib/features";
+import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 import { absoluteUrl, SITE_URL } from "@/lib/site";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -73,6 +74,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       : []),
     ...colleges,
     ...(SHOW_UPDATES ? [page("/updates")] : []),
+    // Career test intro only (the questions and the result are noindex)
+    ...(SHOW_CAREER_TEST ? [page("/career-test")] : []),
     page("/blog", posts[0]?.updated),
     ...posts.map((p) => page(`/blog/${p.slug}`, p.updated)),
   ]);

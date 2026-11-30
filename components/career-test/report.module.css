@@ -1,0 +1,167 @@
+/* Printed career test report (A4). Hidden on screen; when printing, the result screen is hidden instead
+   (career.module.css .screen) and this report is the only content. Plain ink on white for printers. */
+
+.report {
+  display: none;
+  color: #0f2e33;
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  .report {
+    display: block;
+  }
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #0f766e;
+}
+
+.brand {
+  margin: 0;
+  font-weight: 800;
+}
+
+.meta {
+  margin: 0;
+  color: #4b5b6e;
+}
+
+.sec {
+  margin-top: 14pt;
+  break-inside: avoid-page;
+}
+
+.sec p {
+  margin: 0 0 6pt;
+}
+
+.h1 {
+  margin: 0 0 6pt;
+  font-size: 20pt;
+  font-weight: 800;
+}
+
+.h1 em {
+  color: #0f766e;
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-weight: 400;
+}
+
+.h2 {
+  margin: 0 0 6pt;
+  font-size: 14pt;
+  font-weight: 800;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 5pt 6pt;
+  border-bottom: 1px solid #d3dce6;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  border-bottom: 2px solid #0f2e33;
+  font-size: 9pt;
+  text-transform: uppercase;
+}
+
+.table tbody th {
+  width: 26%;
+  font-weight: 600;
+}
+
+.table tbody th small {
+  display: block;
+  color: #4b5b6e;
+  font-weight: 400;
+}
+
+.score {
+  width: 18%;
+  white-space: nowrap;
+}
+
+.bar {
+  display: block;
+  height: 6pt;
+  margin-top: 3pt;
+  border-radius: 3pt;
+  background: #eef1ee;
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.dirs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8pt;
+}
+
+.dir {
+  padding: 8pt;
+  border: 1px solid #d3dce6;
+  border-top: 4pt solid;
+  border-radius: 6pt;
+  break-inside: avoid;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.dirType {
+  font-size: 9pt;
+  font-weight: 700;
+}
+
+.dir h3 {
+  margin: 2pt 0 4pt;
+  font-size: 11pt;
+  font-weight: 800;
+}
+
+.dir ul {
+  margin: 0 0 4pt;
+  padding-left: 14pt;
+  list-style: disc;
+}
+
+.link {
+  color: #115e59;
+  font-size: 9pt;
+  word-break: break-all;
+}
+
+.steps {
+  margin: 0 0 6pt;
+  padding-left: 16pt;
+  list-style: decimal;
+}
+
+.credit {
+  color: #4b5b6e;
+  font-size: 9pt;
+}

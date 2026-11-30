@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import ContactReason from "@/components/career-test/ContactReason";
+import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 
 export const metadata: Metadata = {
   title: "Contact us | Radiant Educations",
@@ -15,6 +18,12 @@ export default function ContactPage() {
         <p className="text-muted mb-8">
           Have a question or need help? Reach out to us anytime.
         </p>
+        {/* "?reason=career-test" from the career test shows the reason (only while the test is switched on) */}
+        {SHOW_CAREER_TEST && (
+          <Suspense fallback={null}>
+            <ContactReason />
+          </Suspense>
+        )}
 
         <div className="space-y-4">
           <div>
