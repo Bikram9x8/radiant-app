@@ -54,6 +54,7 @@ export default function Result({
   saveEnabled = false,
   saved = null,
   retakeAfter = null,
+  accountHasResult = null,
 }: {
   sample: boolean;
   sampleLevel: LevelKey;
@@ -66,6 +67,8 @@ export default function Result({
   saved?: SavedView | null;
   /** While a saved result is less than 30 days old: when the test can be retaken */
   retakeAfter?: string | null;
+  /** Whether the account holds a saved result (null = unknown) */
+  accountHasResult?: boolean | null;
 }) {
   const router = useRouter();
   const progress = useProgress();
@@ -305,7 +308,7 @@ export default function Result({
         </div>
         {/* Saving to the account: only a test just finished on this device, and only while saving is on */}
         {saveEnabled && !sample && !saved && progress && progress.finishedAt && (
-          <SaveBox progress={progress} />
+          <SaveBox progress={progress} accountHasResult={accountHasResult} />
         )}
 
         <p className={s.small}>

@@ -35,10 +35,15 @@ export default async function ResultPage({ searchParams }: Props) {
   // 30-day retake date). Nothing is read from the database while saving is off.
   let saved: SavedView | null = null;
   let retakeAfter: string | null = null;
+  // Whether the account holds a saved result: null = unknown (saving off, or the database couldn't be read)
+  let accountHasResult: boolean | null = null;
   if (savingOn() && !sample) {
     const session = await getServerSession(authOptions);
     // If the database can't be reached, the result from this device is still shown
-    const last = session?.user?.id ? await lastAttempt(session.user.id).catch(() => null) : null;
+    const last = session?.user?.id
+      ? await lastAttempt(session.user.id).catch(() => undefined)
+      : undefined;
+    if (last !== undefined) accountHasResult = last !== null;
     if (last && sp.saved === "1") saved = { answers: last.answers, level: last.level, createdAt: last.createdAt };
     if (last && new Date(last.retakeAfter) > new Date()) retakeAfter = last.retakeAfter;
   }
@@ -51,6 +56,7 @@ export default async function ResultPage({ searchParams }: Props) {
       saveEnabled={savingOn()}
       saved={saved}
       retakeAfter={retakeAfter}
+      accountHasResult={accountHasResult}
     />
   );
 }

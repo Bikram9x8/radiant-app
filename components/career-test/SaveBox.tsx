@@ -12,7 +12,14 @@ type State = { kind: "idle" } | { kind: "saving" } | { kind: "done"; result: Sav
 // Saving the finished result to the student's account (only while saving is switched on; the page passes
 // nothing otherwise). 18 or older: saved once, automatically. Under 18: a parent agrees first (checkbox +
 // phone). If saving fails, the result stays on the page with a short note: nothing is lost.
-export default function SaveBox({ progress }: { progress: Progress }) {
+export default function SaveBox({
+  progress,
+  accountHasResult = null,
+}: {
+  progress: Progress;
+  /** Whether the account holds a saved result (null = unknown) */
+  accountHasResult?: boolean | null;
+}) {
   const minor = progress.age < 18;
   const [state, setState] = useState<State>({ kind: "idle" });
   const [agree, setAgree] = useState(false);
@@ -39,6 +46,15 @@ export default function SaveBox({ progress }: { progress: Progress }) {
     void save();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once for this finished test
   }, []);
+
+  if (progress.savedAt && accountHasResult === false) {
+    // Saved earlier, then removed with "Delete my result": say so, and don't save it again on its own
+    return (
+      <p className={s.status}>
+        This result was removed from your account. It is still on this device, and you can download the report.
+      </p>
+    );
+  }
 
   if (progress.savedAt) {
     return <p className={s.status}>Saved to your account on {fmt(progress.savedAt)}. You can see it on your dashboard.</p>;

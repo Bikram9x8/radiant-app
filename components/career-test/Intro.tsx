@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { LEVELS, TOTAL_QUESTIONS, TYPES, TYPE_ORDER, type LevelKey } from "@/lib/career-test/data";
-import { newProgress, useProgress, writeProgress } from "@/lib/career-test/progress";
+import { newProgress, useOwner, useProgress, writeProgress } from "@/lib/career-test/progress";
 import s from "./career.module.css";
 
 // Ages offered on the intro (11–24, then 25 for "25 or older"). Age only decides whether a parent has to
@@ -14,6 +14,7 @@ const AGES = Array.from({ length: 15 }, (_, i) => 11 + i);
 export default function Intro() {
   const router = useRouter();
   const progress = useProgress();
+  const owner = useOwner();
   const [level, setLevel] = useState<LevelKey | "">("");
   const [age, setAge] = useState("");
   const [err, setErr] = useState({ level: false, age: false });
@@ -28,7 +29,8 @@ export default function Intro() {
       document.getElementById(missing.level ? "ct-level" : "ct-age")?.focus();
       return;
     }
-    writeProgress(newProgress(level as LevelKey, Number(age)));
+    if (!owner) return; // session still loading (the page itself needs a login)
+    writeProgress(newProgress(level as LevelKey, Number(age), owner));
     router.push("/career-test/take");
   }
 
