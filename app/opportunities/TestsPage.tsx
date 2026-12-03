@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, Suspense } from "react";
+import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { IconSearch } from "@tabler/icons-react";
@@ -8,6 +8,7 @@ import PostCard, { type PostCardData } from "@/components/tests/PostCard";
 import s from "@/components/school/school.module.css";
 import { SCHOOL_TEST_DIVISION, TEST_CLASSES, TEST_TYPE_FILTERS, parseClassSubject } from "@/lib/test-posts";
 import { SHOW_SCHOOL } from "@/lib/features";
+import type { InitialTests } from "@/lib/tests-list";
 
 // Type chips: board-level tests belong to School Education, so their chip is hidden while it's off
 // (an old ?division=BOARD_LEVEL_TEST link then gets the friendly note, like other non-test divisions)
@@ -23,31 +24,61 @@ const SHOW_CLASS_FILTER = SHOW_SCHOOL;
 const VISIBLE_CLASSES = TEST_CLASSES;
 
 // Tests page: only tests (type QUIZ, or a chapter / board-level / DPP division; see lib/test-posts.ts).
-// All filtering happens on the server: GET /api/opportunities?tests=1&...
+// The first, unfiltered list comes from the server page (props, so it is in the HTML); every filter and
+// search after that is loaded from GET /api/opportunities?tests=1&...
 
 const chip = `${s.flat} inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold no-underline`;
 const chipOn = "border border-(--line) bg-(--hp-ink) text-white";
 const chipOff = "border border-(--line) bg-white text-(--hp-ink) hover:bg-(--hp-butter)";
 const rowLabel = "m-0 mr-1 text-sm font-extrabold text-(--hp-muted)";
 
-function TestsContent() {
+type UrlParams = { division: string; q: string };
+
+// Reads ?division= and ?q= from the URL and reports them (and every later change, e.g. a Type chip link).
+// Kept apart in its own Suspense boundary: reading the URL makes only this empty part wait for the
+// browser, so the heading and the list above are still rendered on the server.
+function UrlParamsSync({ onChange }: { onChange: (p: UrlParams) => void }) {
   const searchParams = useSearchParams();
   const division = searchParams.get("division") || "";
+  const q = searchParams.get("q") || "";
+  useEffect(() => {
+    onChange({ division, q });
+  }, [division, q, onChange]);
+  return null;
+}
+
+function TestsContent({ initial }: { initial: InitialTests }) {
+  // URL parameters, known once the page runs in the browser (none while rendering on the server)
+  const [url, setUrl] = useState<UrlParams | null>(null);
+  const lastQ = useRef<string | null>(null);
+  const firstLoad = useRef(true);
+  const division = url?.division ?? "";
   // Old links like ?division=NCERT_SOLUTION point at things that aren't tests any more
   const isVisibleTestDivision = VISIBLE_TYPE_FILTERS.some((f) => f.division === division);
   const nonTestDivision = division !== "" && !isVisibleTestDivision;
   const activeDivision = isVisibleTestDivision ? division : "";
 
-  const [search, setSearch] = useState(searchParams.get("q") || "");
+  const [search, setSearch] = useState("");
   const [query, setQuery] = useState(search); // search text actually sent (debounced)
   const [classNo, setClassNo] = useState("");
   const [categoryId, setCategoryId] = useState(""); // subject within a class (School on)
   const [subjectName, setSubjectName] = useState(""); // subject across classes (School off)
-  const [tests, setTests] = useState<PostCardData[]>([]);
+  // Starts with the server's list (no filters), so the page shows tests before any script runs
+  const [tests, setTests] = useState<PostCardData[]>(initial.tests);
   const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([]);
-  const [subjectNames, setSubjectNames] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [now, setNow] = useState(0); // time of the last load, for "Open till" / "Ended"
+  const [subjectNames, setSubjectNames] = useState<string[]>(initial.subjectNames);
+  const [loading, setLoading] = useState(false);
+  const [now, setNow] = useState(initial.now); // time of the last load, for "Open till" / "Ended"
+
+  // The URL's ?q= fills the search box (on arrival, and if a link changes it)
+  const onUrl = useCallback((p: UrlParams) => {
+    if (p.q !== lastQ.current) {
+      lastQ.current = p.q;
+      setSearch(p.q);
+      setQuery(p.q.trim());
+    }
+    setUrl((old) => (old && old.division === p.division && old.q === p.q ? old : p));
+  }, []);
 
   // Wait until typing pauses before searching
   useEffect(() => {
@@ -56,9 +87,16 @@ function TestsContent() {
   }, [search]);
 
   useEffect(() => {
+    // Wait until the URL has been read, so a filtered link loads its own list straight away
+    if (!url) return;
     let cancelled = false;
     async function load() {
-      setLoading(true);
+      // First load: with no filters the server's list is already right, so it is refreshed quietly; a
+      // filtered link (?division=, ?q=) shows "Loading tests…" as before instead of the unfiltered list
+      const first = firstLoad.current;
+      firstLoad.current = false;
+      if (first && (activeDivision || query)) setTests([]);
+      if (!first || activeDivision || query) setLoading(true);
       const params = new URLSearchParams({ tests: "1" });
       if (query) params.set("search", query);
       if (activeDivision) params.set("division", activeDivision);
@@ -84,7 +122,7 @@ function TestsContent() {
     return () => {
       cancelled = true;
     };
-  }, [query, activeDivision, classNo, categoryId, subjectName]);
+  }, [url, query, activeDivision, classNo, categoryId, subjectName]);
 
   function pickClass(c: string) {
     setClassNo(c);
@@ -93,6 +131,9 @@ function TestsContent() {
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 pt-6 pb-14 sm:px-8 md:pt-8">
+      <Suspense fallback={null}>
+        <UrlParamsSync onChange={onUrl} />
+      </Suspense>
       <nav
         aria-label="Breadcrumb"
         className={`${s.crumbs} flex flex-wrap items-center gap-x-2 text-[15px] font-bold text-(--hp-muted)`}
@@ -288,14 +329,10 @@ function TestsContent() {
   );
 }
 
-export default function TestsPage() {
+export default function TestsPage({ initial }: { initial: InitialTests }) {
   return (
     <div className={`${s.page} flex-1`}>
-      <Suspense
-        fallback={<div className="flex flex-1 items-center justify-center py-20 font-bold text-(--hp-muted)">Loading...</div>}
-      >
-        <TestsContent />
-      </Suspense>
+      <TestsContent initial={initial} />
     </div>
   );
 }

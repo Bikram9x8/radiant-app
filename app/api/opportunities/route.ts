@@ -3,10 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { cleanDuration, getInternshipsCategoryId, isInternshipSubcategory } from "@/lib/internships";
-import { EXPLICIT_TEST_DIVISIONS, READING_CONTENT_TYPES, TEST_CLASSES, isTestDivision, parseClassSubject } from "@/lib/test-posts";
+import { TEST_CLASSES, isTestDivision } from "@/lib/test-posts";
+import { schoolWhere as schoolWhereFor, subjectNamesFor, testsOnlyWhere } from "@/lib/tests-list";
 import type { Division, OpportunityType } from "@prisma/client";
 import { SHOW_SCHOOL } from "@/lib/features";
-import { SCHOOL_TEST_DIVISION, notSchoolWhere } from "@/lib/school-posts";
+import { SCHOOL_TEST_DIVISION } from "@/lib/school-posts";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -24,17 +25,11 @@ export async function GET(req: Request) {
   const isVisibleTestDivision = isTestDivision(division) && (SHOW_SCHOOL || division !== SCHOOL_TEST_DIVISION);
   const divisionFilter = testsOnly ? (isVisibleTestDivision ? division : "") : division;
   // School Education switched off: School posts (incl. board-level tests) are left out
-  const schoolWhere = SHOW_SCHOOL ? {} : notSchoolWhere;
+  const schoolWhere = schoolWhereFor();
 
-  // Tests page: only tests, and only those that haven't ended (reading material has no end date)
-  const testsWhere = testsOnly
-    ? {
-        AND: [
-          { OR: [{ type: "QUIZ" as const }, { division: { in: EXPLICIT_TEST_DIVISIONS as Division[] } }] },
-          { OR: [{ applyDeadline: { gte: new Date() } }, { contentType: { in: READING_CONTENT_TYPES } }] },
-        ],
-      }
-    : {};
+  // Tests page: only tests, and only those that haven't ended (reading material has no end date).
+  // The same rules as the page's first, server-rendered list (lib/tests-list.ts).
+  const testsWhere = testsOnly ? testsOnlyWhere() : {};
   // ?subject=Physics (Tests page while School is off): the subject part of the category name, any class.
   // Only plain subject names are accepted; anything else is ignored.
   const subjectParam = (searchParams.get("subject") || "").trim();
@@ -92,19 +87,12 @@ export async function GET(req: Request) {
   // within the chosen test type ("Physics", "Mathematics"...). Category names are not changed.
   let subjectNames: string[] = [];
   if (testsOnly && !classNo) {
-    const rows = await prisma.opportunity.findMany({
-      where: {
-        status: "APPROVED",
-        ...testsWhere,
-        ...schoolWhere,
-        ...(divisionFilter ? { division: divisionFilter as Division } : {}),
-      },
-      distinct: ["categoryId"],
-      select: { category: { select: { name: true } } },
+    subjectNames = await subjectNamesFor({
+      status: "APPROVED",
+      ...testsWhere,
+      ...schoolWhere,
+      ...(divisionFilter ? { division: divisionFilter as Division } : {}),
     });
-    subjectNames = [
-      ...new Set(rows.map((r) => parseClassSubject(r.category.name).subject).filter((s): s is string => !!s)),
-    ].sort((a, b) => a.localeCompare(b));
   }
 
   return NextResponse.json({ opportunities, categories, subjects, subjectNames });
