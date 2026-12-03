@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { allPosts } from "@/lib/blog";
-import { verifiedCountries, verifiedExams } from "@/lib/abroad";
+import { verifiedCountries, verifiedExams, verifiedScholarships } from "@/lib/abroad";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_SCHOOL, SHOW_UPDATES } from "@/lib/features";
-import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 import { absoluteUrl, SITE_URL } from "@/lib/site";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -28,25 +27,57 @@ function checkSitemap(entries: Entry[]): Entry[] {
   return entries;
 }
 
+// Rebuilt at most once an hour, so a newly verified college or update is listed without a new deploy
+export const revalidate = 3600;
+
+/** The latest of some YYYY-MM-DD dates, or undefined (then the entry gets no <lastmod>) */
+const latest = (dates: (string | null | undefined)[]) =>
+  dates.filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}/.test(d)).sort().at(-1)?.slice(0, 10);
+
+/** Every lastChecked date inside a Study Abroad item (its facts are nested at any depth) */
+function abroadDates(item: unknown): string[] {
+  if (!item || typeof item !== "object") return [];
+  if (Array.isArray(item)) return item.flatMap(abroadDates);
+  const o = item as Record<string, unknown>;
+  return [...(typeof o.lastChecked === "string" ? [o.lastChecked] : []), ...Object.values(o).flatMap(abroadDates)];
+}
+
 // Colleges, college pages and exam pages (only called while SHOW_COLLEGES is on). Compare pages are
-// combinations (noindex), so they are never listed.
-async function collegeEntries(page: (path: string) => Entry): Promise<Entry[]> {
+// combinations (noindex), so they are never listed. <lastmod> is the latest date a fact on the page
+// was checked against its official source.
+async function collegeEntries(page: (path: string, lastModified?: string) => Entry): Promise<Entry[]> {
   const { verifiedColleges } = await import("@/lib/colleges/data");
-  const { examPath, examsInUse } = await import("@/lib/colleges/exams");
+  const { collegesForExam, examPath, examsInUse } = await import("@/lib/colleges/exams");
+  const { lastChecked } = await import("@/lib/colleges/seo");
   const list = await verifiedColleges();
+  const all = latest(list.map(lastChecked));
   return [
-    page("/colleges"),
+    page("/colleges", all),
     // The Exams hub is built from the colleges' entrance exams, so it is listed with them
-    page("/exams"),
-    ...list.map((c) => page(`/colleges/${c.slug}`)),
-    ...examsInUse(list).map((e) => page(examPath(e.slug))),
+    page("/exams", all),
+    ...list.map((c) => page(`/colleges/${c.slug}`, latest([lastChecked(c)]))),
+    ...examsInUse(list).map((e) =>
+      page(
+        examPath(e.slug),
+        latest(collegesForExam(list, e.slug)?.list.flatMap((x) => x.courses.map((k) => k.src.exams?.checked)) ?? []),
+      ),
+    ),
   ];
+}
+
+// Latest updates: the newest "checked" date of the items /updates shows (only while SHOW_UPDATES is on)
+async function updatesEntry(page: (path: string, lastModified?: string) => Entry): Promise<Entry[]> {
+  const { openUpdates } = await import("@/lib/updates/data");
+  return [page("/updates", latest((await openUpdates()).map((x) => x.checked)))];
 }
 
 // sitemap.xml: public pages only. Pages behind a switch are listed only while it is on
 // (Study Abroad while SHOW_ABROAD is on; School pages never while SHOW_SCHOOL is off;
 // Colleges, the Exams hub, each VERIFIED college page and the exam pages only while SHOW_COLLEGES is on;
-// /updates only while SHOW_UPDATES is on).
+// /updates only while SHOW_UPDATES is on). The career test is not listed: it needs a login, so a crawler
+// only reaches the login page. <lastmod> is a real checked/updated date, never the build time; pages without
+// one (the homepage, practice tests, contact) have no <lastmod>.
+// About 30 URLs today: split into a sitemap index (generateSitemaps) once it nears 1,000.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const page = (path: string, lastModified?: string): Entry => ({
     url: absoluteUrl(path),
@@ -59,6 +90,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // loads it). Read at build time like the rest of this file; draft colleges are never listed.
   // Exam pages (/colleges/exam/...) are listed for each exam a verified course accepts.
   const colleges = SHOW_COLLEGES ? await collegeEntries(page) : [];
+  const updates = SHOW_UPDATES ? await updatesEntry(page) : [];
+  const countries = verifiedCountries();
+  const exams = verifiedExams();
+  const scholarships = verifiedScholarships();
 
   return checkSitemap([
     page("/"),
@@ -66,16 +101,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(SHOW_SCHOOL ? [page("/school")] : []),
     ...(SHOW_ABROAD
       ? [
-          page("/abroad"),
-          ...verifiedCountries().map((c) => page(`/abroad/${c.slug}`)),
-          ...verifiedExams().map((e) => page(`/abroad/exams/${e.slug}`)),
-          page("/abroad/scholarships"),
+          page("/abroad", latest(abroadDates([countries, exams, scholarships]))),
+          ...countries.map((c) => page(`/abroad/${c.slug}`, latest(abroadDates(c)))),
+          ...exams.map((e) => page(`/abroad/exams/${e.slug}`, latest(abroadDates(e)))),
+          page("/abroad/scholarships", latest(abroadDates(scholarships))),
         ]
       : []),
     ...colleges,
-    ...(SHOW_UPDATES ? [page("/updates")] : []),
-    // Career test intro only (the questions and the result are noindex)
-    ...(SHOW_CAREER_TEST ? [page("/career-test")] : []),
+    ...updates,
+    page("/contact"),
     page("/blog", posts[0]?.updated),
     ...posts.map((p) => page(`/blog/${p.slug}`, p.updated)),
   ]);

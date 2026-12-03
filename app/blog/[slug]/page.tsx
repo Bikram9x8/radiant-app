@@ -5,7 +5,9 @@ import { allPosts, getPost } from "@/lib/blog";
 import { formatDate } from "@/lib/abroad/format";
 import { verifiedCountries } from "@/lib/abroad";
 import { SHOW_ABROAD } from "@/lib/features";
-import { fitTitle, absoluteUrl, SITE_NAME } from "@/lib/site";
+import { fitDescription, fitTitle, absoluteUrl, SITE_NAME } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbList, ORG_ID } from "@/lib/structured-data";
 import s from "@/components/blog/blog.module.css";
 
 // Only articles in content/blog have a page; any other slug is a 404
@@ -23,13 +25,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     // Long post titles are cut at the colon ("Study abroad from India 2026") to stay under 65 characters
     title: fitTitle(`${post.title} | ${SITE_NAME}`, post.title, `${post.title.split(":")[0]} | ${SITE_NAME}`),
-    description: post.description,
+    // Under 160 characters for search results (the post's own description is shown in full on /blog)
+    description: fitDescription(post.description),
     alternates: { canonical: url },
     openGraph: {
       type: "article",
       url,
       title: post.title,
-      description: post.description,
+      description: fitDescription(post.description),
       siteName: SITE_NAME,
       publishedTime: post.published,
       modifiedTime: post.updated,
@@ -50,17 +53,20 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound();
 
   const url = absoluteUrl(`/blog/${post.slug}`);
-  const jsonLd = {
-    "@context": "https://schema.org",
+  const article = {
     "@type": "Article",
+    "@id": `${url}#article`,
     headline: post.title,
     description: post.description,
     datePublished: post.published,
     dateModified: post.updated,
-    author: { "@type": "Organization", name: post.author },
+    // The byline is the Radiant team, so the author is the organisation itself
+    author: { "@type": "Organization", name: post.author, url: absoluteUrl("/") },
     publisher: {
       "@type": "Organization",
+      "@id": ORG_ID,
       name: SITE_NAME,
+      url: absoluteUrl("/"),
       logo: { "@type": "ImageObject", url: absoluteUrl("/brand/icon-512.png") },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -76,10 +82,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className={`${s.page} flex-1`}>
-      <script
-        type="application/ld+json"
-        // JSON-LD for search engines; "<" is escaped so the text can't close the script tag
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      {/* JSON-LD: the article and the breadcrumb shown above its title (the category has no page) */}
+      <JsonLd
+        nodes={[
+          article,
+          breadcrumbList([
+            { name: "Blog", path: "/blog" },
+            { name: post.category, path: `/blog/${post.slug}` },
+          ]),
+        ]}
       />
       <div className={s.wrap}>
         <article className={s.article}>

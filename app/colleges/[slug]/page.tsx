@@ -7,8 +7,19 @@ import { COURSES_SOON, feeLines, NOT_AVAILABLE, place, years } from "@/lib/colle
 import type { CollegeView } from "@/lib/colleges/types";
 import { factSources } from "@/lib/colleges/fact-sources";
 import { formatDate } from "@/lib/abroad/format";
-import { absoluteUrl, fitTitle, SITE_NAME } from "@/lib/site";
-import { breadcrumbJsonLd, collegeCrumbs, collegeJsonLd, collegePath, jsonLdHtml } from "@/lib/colleges/seo";
+import { absoluteUrl, fitDescription, fitTitle, SITE_NAME } from "@/lib/site";
+import { breadcrumbList } from "@/lib/structured-data";
+import {
+  collegeCrumbs,
+  collegeJsonLd,
+  collegePageNode,
+  collegePath,
+  collegeSummary,
+  coursesJsonLd,
+  lastChecked,
+  summarySource,
+} from "@/lib/colleges/seo";
+import JsonLd from "@/components/JsonLd";
 import SourceList from "@/components/colleges/SourceList";
 import ExamNames from "@/components/colleges/ExamNames";
 import s from "@/components/colleges/colleges.module.css";
@@ -34,14 +45,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     `${name}: courses and fees`,
     name,
   );
-  const where = place(c); // "Chandigarh" once when the city is also the state
-  const description = `${c.name}${where ? `, ${where}` : ""}: courses, eligibility, entrance exams and fees from official sources, with the date each was checked.`;
+  const description = describeCollege(c);
   return {
     title,
     description,
     alternates: { canonical: url },
     openGraph: { type: "website", url, title, description, siteName: SITE_NAME, locale: "en_IN" },
   };
+}
+
+// Under 160 characters: the longest wording that fits
+function describeCollege(c: CollegeView) {
+  const where = place(c); // "Chandigarh" once when the city is also the state
+  const at = `${c.name}${where ? `, ${where}` : ""}`;
+  return fitDescription(
+    `${at}: courses, eligibility, entrance exams and fees from official sources, with the date each was checked.`,
+    `${at}: courses, eligibility, entrance exams and fees from official sources, with dates checked.`,
+    `${at}: courses, entrance exams and fees from official sources.`,
+    `${at}: courses and fees from official sources.`,
+  );
 }
 
 /** A key-facts row: the value, or "Not available yet" */
@@ -97,12 +119,19 @@ export default async function CollegePage({ params }: Props) {
     .filter(Boolean)
     .join(", ");
   const crumbs = collegeCrumbs(c);
+  const source = summarySource(c);
 
   return (
     <div className={`${s.page} flex-1`}>
       {/* JSON-LD for search engines: verified, sourced facts only (lib/colleges/seo.ts) */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(collegeJsonLd(c))} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd(crumbs))} />
+      <JsonLd
+        nodes={[
+          collegePageNode(c, describeCollege(c), lastChecked(c)),
+          collegeJsonLd(c),
+          coursesJsonLd(c),
+          breadcrumbList(crumbs),
+        ]}
+      />
       {/* Header */}
       <div className={s.cband}>
         <div className={`${s.wrap} ${s.cbandIn}`}>
@@ -123,6 +152,20 @@ export default async function CollegePage({ params }: Props) {
             <Title name={c.name} />
           </h1>
           {meta.length > 0 && <p className={s.cmeta}>{meta.join(" · ")}</p>}
+          {/* The key facts in plain words, and where they were checked (search and answer engines quote this) */}
+          <p className={s.csum}>
+            {collegeSummary(c)}
+            {source && (
+              <>
+                {" Source: "}
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  {source.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                {source.checked ? `, checked on ${source.checked}.` : "."}
+              </>
+            )}
+          </p>
           {(c.naacGrade || c.approvedBy.length > 0) && (
             <div className={s.tags}>
               {c.naacGrade && <span className={`${s.chip} ${s.chipBandC}`}>NAAC {c.naacGrade}</span>}

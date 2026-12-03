@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { absoluteUrl } from "@/lib/site";
+import { fitTitle, pageMeta } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getExam, verifiedCountries, verifiedExams } from "@/lib/abroad";
@@ -20,11 +22,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ exam: string }> }): Promise<Metadata> {
   const { exam } = await params;
   const e = getExam(exam);
-  return {
-    title: e ? `${e.name}${e.subtitle ? ` ${e.subtitle}` : ""} | Study abroad | Radiant Educations` : "Study abroad | Radiant Educations",
-    description: e ? `${e.name}: format, official score requirements and fees, with sources.` : undefined,
-    ...(e ? { alternates: { canonical: absoluteUrl(`/abroad/exams/${e.slug}`) } } : {}),
-  };
+  if (!e) return { title: "Study abroad | Radiant Educations" };
+  const name = `${e.name}${e.subtitle ? ` ${e.subtitle}` : ""}`;
+  return pageMeta({
+    path: `/abroad/exams/${e.slug}`,
+    title: fitTitle(`${name} | Study abroad | Radiant Educations`, `${name} | Radiant Educations`, name),
+    description: `${name} for Indian students: test format, the scores countries ask for and the fee, each from an official source with the date checked.`,
+    image: "/abroad/opengraph-image",
+  });
 }
 
 const SOON = <span className={s.soonInline}>Coming soon</span>;
@@ -53,6 +58,8 @@ export default async function ExamPage({ params }: { params: Promise<{ exam: str
     <div className={`${s.page} flex-1`}>
       <div className={s.band}>
         <div className={`${s.wrap} ${s.examBand}`}>
+          {/* JSON-LD: the breadcrumb shown here ("Exams" has no page of its own) */}
+          <JsonLd nodes={[breadcrumbList([{ name: "Study abroad", path: "/abroad" }, { name: "Exams", path: `/abroad/exams/${e.slug}` }])]} />
           <p className={s.crumb}>
             <Link href="/abroad">Study abroad</Link> / Exams
           </p>

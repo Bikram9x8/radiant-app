@@ -18,6 +18,12 @@ const SCHOOL_PATHS = [
 ];
 
 const nextConfig: NextConfig = {
+  // The sitemap and /llms.txt are rebuilt on the server (every hour) and read the blog's Markdown files,
+  // so those files must be shipped with them
+  outputFileTracingIncludes: {
+    "/sitemap.xml": ["./content/blog/**/*"],
+    "/llms.txt": ["./content/blog/**/*"],
+  },
   async redirects() {
     if (SHOW_SCHOOL) return [];
     return SCHOOL_PATHS.map((source) => ({ source, destination: "/higher", permanent: false }));

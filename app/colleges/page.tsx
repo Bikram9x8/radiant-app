@@ -8,12 +8,15 @@ import { parseCompare } from "@/lib/colleges/compare";
 import { courseGroups } from "@/lib/colleges/courses";
 import Link from "next/link";
 import CollegeFinder from "@/components/colleges/CollegeFinder";
+import JsonLd from "@/components/JsonLd";
+import { itemList, webPage } from "@/lib/structured-data";
+import { collegePath } from "@/lib/colleges/seo";
 import s from "@/components/colleges/colleges.module.css";
 
 // Read from the database on each request (like /higher), so a newly verified college shows at once
 export const dynamic = "force-dynamic";
 
-const TITLE = `Colleges | ${SITE_NAME}`;
+const TITLE = `Colleges in Punjab and Tricity | ${SITE_NAME}`;
 const DESCRIPTION =
   "Colleges with courses, eligibility, entrance exams and fees, every fact from an official source with the date it was checked.";
 
@@ -49,6 +52,16 @@ export default async function CollegesPage({ searchParams }: Props) {
 
   return (
     <div className={`${s.page} flex-1`}>
+      {/* JSON-LD: the list of checked colleges the finder shows, A to Z */}
+      <JsonLd
+        nodes={[
+          webPage("CollectionPage", "/colleges", "Colleges checked at the source", DESCRIPTION),
+          itemList(
+            "Colleges",
+            colleges.map((c) => ({ name: c.name, url: absoluteUrl(collegePath(c.slug)) })),
+          ),
+        ]}
+      />
       <div className={`${s.wrap} ${s.phead}`}>
         <h1 className={s.h1}>
           Colleges <span className={s.ser}>checked at the source</span>

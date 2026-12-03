@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Footer from "@/components/Footer";
+import { SITE_URL } from "@/lib/site";
 
 // Fonts are self-hosted from app/fonts (woff2, committed), so builds never download from Google
 // Fonts. The files are the official google/fonts sources (OFL), subset with fonttools to the same
@@ -82,6 +83,10 @@ const notoGurmukhi = localFont({
 });
 
 export const metadata: Metadata = {
+  // Makes the Open Graph image URLs (app/**/opengraph-image.tsx) absolute on the site's own address
+  metadataBase: new URL(SITE_URL),
+  // Shared links show the large picture (each page's Open Graph image)
+  twitter: { card: "summary_large_image" },
   title: "Radiant Educations",
   description:
     "Colleges, entrance exams and the latest admission updates after Class 12. Every fact links to its official source.",
