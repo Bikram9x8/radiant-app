@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import { absoluteUrl } from "@/lib/site";
+import { pageMeta } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import Link from "next/link";
 import { verifiedCountries, verifiedScholarships } from "@/lib/abroad";
 import { PLANNED_COUNTRIES } from "@/lib/abroad/planned";
 import ScholarshipList from "@/components/abroad/ScholarshipList";
 import s from "@/components/abroad/abroad.module.css";
 
-export const metadata: Metadata = {
-  title: "Scholarships abroad | Radiant Educations",
-  alternates: { canonical: absoluteUrl("/abroad/scholarships") },
-  description: "Fully funded and partial scholarships for Indian students, each linked to its official page.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/abroad/scholarships",
+  title: "Scholarships abroad for Indian students | Radiant Educations",
+  description: "Fully funded and partial scholarships for Indian students to study abroad, each linked to its official page.",
+  image: "/abroad/opengraph-image",
+});
 
 // Names for country slugs used by scholarships (verified guides first, then planned names)
 function countryName(slug: string) {
@@ -34,6 +37,8 @@ export default function AbroadScholarshipsPage() {
   return (
     <div className={`${s.page} flex-1`}>
       <div className={`${s.wrap} ${s.phead}`}>
+        {/* JSON-LD: the breadcrumb shown here */}
+        <JsonLd nodes={[breadcrumbList([{ name: "Study abroad", path: "/abroad" }, { name: "Scholarships", path: "/abroad/scholarships" }])]} />
         <p className={s.crumbLight}>
           <Link href="/abroad">Study abroad</Link> / Scholarships
         </p>

@@ -6,6 +6,8 @@ import { openUpdatesCached } from "@/lib/updates/data";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import UpdateCard from "@/components/updates/UpdateCard";
 import u from "@/components/updates/updates.module.css";
+import JsonLd from "@/components/JsonLd";
+import { itemList, webPage } from "@/lib/structured-data";
 
 // Rendered on each request (the Type/For filters come from the URL); the list itself comes from a
 // 5-minute cache (openUpdatesCached), so an item disappears within 5 minutes after its deadline day
@@ -42,6 +44,17 @@ export default async function UpdatesPage({ searchParams }: Props) {
 
   return (
     <div className={`${u.page} flex-1`}>
+      {/* JSON-LD: the updates this page shows, each with its official link */}
+      <JsonLd
+        nodes={[
+          webPage("CollectionPage", "/updates", "Latest updates", DESCRIPTION),
+          shown.length > 0 &&
+            itemList(
+              "Open updates",
+              shown.map((x) => ({ name: `${x.title}, ${x.organisation}`, url: x.linkUrl })),
+            ),
+        ]}
+      />
       <div className={`${u.wrap} ${u.phead}`}>
         <h1 className={u.h1}>
           Latest <span className={u.ser}>updates</span>

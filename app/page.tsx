@@ -19,10 +19,12 @@ import { SHOW_ABROAD, SHOW_SCHOOL } from "@/lib/features";
 import { getCountry, getExam, verifiedScholarships } from "@/lib/abroad";
 import { notSchoolWhere } from "@/lib/school-posts";
 import { endedTestWhere } from "@/lib/test-posts";
+import JsonLd from "@/components/JsonLd";
+import { organization, SITE_DESCRIPTION, website } from "@/lib/structured-data";
 
-const HOME_TITLE = "Radiant Educations: colleges, entrance exams and updates after Class 12";
-const HOME_DESCRIPTION =
-  "Compare colleges in Punjab and Tricity, check entrance exams and follow the latest admission updates. Every fact links to its official source.";
+// Under 65 characters (search results cut longer titles)
+const HOME_TITLE = "Radiant Educations: colleges and entrance exams after Class 12";
+const HOME_DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   title: HOME_TITLE,
@@ -82,6 +84,8 @@ export default async function Home() {
 
   return (
     <div className={`${s.landing} flex-1`}>
+      {/* JSON-LD: who runs the site and its search (static, the same for every visitor) */}
+      <JsonLd nodes={[organization(), website()]} />
       <Hero finder={CollegeFinderPass && colleges ? <CollegeFinderPass colleges={colleges} /> : undefined} />
       <CampusScene />
       <Ticker extra={abroadWords} />

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { absoluteUrl } from "@/lib/site";
+import { fitTitle, pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCountry, getExam, getRate, verifiedCountries, verifiedScholarships } from "@/lib/abroad";
@@ -27,11 +27,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ country: string }> }): Promise<Metadata> {
   const { country } = await params;
   const c = getCountry(country);
-  return {
-    title: c ? `Study in ${c.name} | Radiant Educations` : "Study abroad | Radiant Educations",
-    ...(c ? { alternates: { canonical: absoluteUrl(`/abroad/${c.slug}`) } } : {}),
-    description: c ? `Costs, intakes, work rights and visa steps for studying in ${c.name}, with official sources.` : undefined,
-  };
+  if (!c) return { title: "Study abroad | Radiant Educations" };
+  return pageMeta({
+    path: `/abroad/${c.slug}`,
+    title: fitTitle(`Study in ${c.name} from India: costs and visa | Radiant Educations`, `Study in ${c.name} | Radiant Educations`),
+    description: `Costs in rupees, intakes, work rights and visa steps for Indian students in ${c.name}, each from an official source with the date checked.`,
+    image: "/abroad/opengraph-image",
+  });
 }
 
 // Country guide (radiant-design/study-abroad.html, "country" view). Every value comes from a

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { Suspense } from "react";
 import ContactReason from "@/components/career-test/ContactReason";
 import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/contact",
   title: "Contact us | Radiant Educations",
-  description: "How to reach Radiant Educations with a question, a correction or a suggestion.",
-};
+  description: "How to reach Radiant Educations by email or phone with a question, a correction or a suggestion.",
+});
 
 export default function ContactPage() {
   return (

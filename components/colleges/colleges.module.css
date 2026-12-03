@@ -420,6 +420,21 @@
   font-size: 16px;
 }
 
+/* College page: the key facts in one or two sentences, with where they were checked */
+.csum {
+  max-width: 68ch;
+  margin: 0 0 14px;
+  color: #e6f3f2;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.csum a {
+  color: var(--tint-teal-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .cact {
   display: flex;
   flex-wrap: wrap;

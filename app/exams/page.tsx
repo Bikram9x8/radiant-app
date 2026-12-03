@@ -10,6 +10,8 @@ import { endedTestWhere, entranceMeta, formatTestDate, postKindLabel, testPostWh
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { daysLeft, deadlineLabel, linkText, postedBy, sourceLine, type UpdateView } from "@/lib/updates/format";
 import s from "@/components/exams/exams.module.css";
+import JsonLd from "@/components/JsonLd";
+import { itemList, webPage } from "@/lib/structured-data";
 
 // One exam-date update: the same content, rules and look as the Latest updates card (UpdateCard), with
 // the hub's own styles. Importing UpdateCard would pull the updates stylesheet in here, and the build
@@ -99,6 +101,17 @@ export default async function ExamsPage() {
 
   return (
     <div className={`${s.page} flex-1`}>
+      {/* JSON-LD: the exam pages listed under "Colleges by exam" */}
+      <JsonLd
+        nodes={[
+          webPage("CollectionPage", "/exams", "Entrance exams", DESCRIPTION),
+          exams.length > 0 &&
+            itemList(
+              "Colleges by entrance exam",
+              exams.map((e) => ({ name: `Colleges that accept ${e.name}`, url: absoluteUrl(examPath(e.slug)) })),
+            ),
+        ]}
+      />
       <div className={`${s.wrap} ${s.phead}`}>
         <h1 className={s.h1}>
           Entrance <span className={s.ser}>exams</span>

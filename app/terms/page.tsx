@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/terms",
   title: "Terms of use | Radiant Educations",
   description: "The rules for using Radiant Educations: accounts, content, official sources and limits of liability.",
-};
+});
 
 import Link from "next/link";
 

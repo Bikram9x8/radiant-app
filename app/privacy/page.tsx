@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/privacy",
   title: "Privacy policy | Radiant Educations",
   description: "What Radiant Educations collects, why, how long it is kept and how to ask for it to be removed.",
-};
+});
 
 import Link from "next/link";
 

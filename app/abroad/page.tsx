@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { absoluteUrl } from "@/lib/site";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { getRate, scholarshipPreview, verifiedCountries, verifiedScholarships } from "@/lib/abroad";
 import { PLANNED_COUNTRIES } from "@/lib/abroad/planned";
@@ -12,12 +12,12 @@ import ScholarshipCard from "@/components/abroad/ScholarshipCard";
 import CostCalculator, { type CalcCountry } from "@/components/abroad/CostCalculator";
 import s from "@/components/abroad/abroad.module.css";
 
-export const metadata: Metadata = {
-  title: "Study abroad | Radiant Educations",
-  alternates: { canonical: absoluteUrl("/abroad") },
+export const metadata: Metadata = pageMeta({
+  path: "/abroad",
+  title: "Study abroad for Indian students | Radiant Educations",
   description:
     "Country guides, costs in rupees, exam prep and scholarships for Indian students, with the official source and date for every fact.",
-};
+});
 
 // Study Abroad hub (radiant-design/study-abroad.html, "hub" view). Reachable only when
 // SHOW_ABROAD is on (layout.tsx). Shows numbers only from verified facts, each with its source
