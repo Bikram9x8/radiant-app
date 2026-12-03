@@ -227,9 +227,12 @@ export default async function ComparePage({ searchParams }: Props) {
                 ))}
               </table>
             </div>
-            <p className={s.note}>
-              Hostel is charged separately. Check each college&rsquo;s official fee page for what is included before you pay.
-            </p>
+            {/* Only when the table shows at least one fee figure */}
+            {picked.some((c) => c.courses.some((k) => feeLines(k).length > 0)) && (
+              <p className={s.note}>
+                Hostel is charged separately. Check each college&rsquo;s official fee page for what is included before you pay.
+              </p>
+            )}
             {picked.length < COMPARE_MAX && others.length > 0 && (
               <div className={s.cmpAdd}>
                 <span>Add a college:</span>
