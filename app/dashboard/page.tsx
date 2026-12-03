@@ -6,6 +6,8 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import FadeIn from "@/components/FadeIn";
 import StudentDashboard from "./StudentDashboard";
+import CareerTestCard from "@/components/career-test/DashboardCard";
+import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 
 function StatCard({
   label,
@@ -81,6 +83,7 @@ if (user.role === "STUDENT") {
       <StudentDashboard
         fullName={studentProfile?.fullName}
         applications={studentProfile?.applications ?? []}
+        careerTest={SHOW_CAREER_TEST ? <CareerTestCard userId={user.id} /> : undefined}
       />
     );
   }

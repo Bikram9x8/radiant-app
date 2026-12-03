@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import {
   IconBook,
   IconBook2,
@@ -136,9 +137,12 @@ function ApplicationTrack({ status }: { status: string }) {
 export default function StudentDashboard({
   fullName,
   applications,
+  careerTest,
 }: {
   fullName?: string | null;
   applications: RecentApplication[];
+  /** "My career test" card (only while the career test is switched on) */
+  careerTest?: ReactNode;
 }) {
   const firstName = fullName?.trim().split(/\s+/)[0];
 
@@ -273,6 +277,7 @@ export default function StudentDashboard({
           </div>
         </section>
       </div>
+      {careerTest}
     </div>
   );
 }

@@ -89,6 +89,7 @@ model User {
   companyProfile  CompanyProfile?
   notifications   Notification[]
   adminLogsMade   AdminLog[]      @relation("AdminActor")
+  careerTestAttempts CareerTestAttempt[]
 
   @@index([role])
   @@index([status])
@@ -546,4 +547,27 @@ model LatestUpdate {
 
   @@index([status])
   @@index([deadline])
+}
+
+// ---------- Career test (/career-test) ----------
+// One saved career test result. Saved only while CAREER_TEST_SAVE is on, and only with consent:
+// an adult's own consent (consentAt), or for a student under 18 a parent's consent (parentConsent +
+// parentPhone) given before saving. Results are private to the student: no admin view of named results.
+// Deleted with the user (onDelete: Cascade) and by "Delete my result" on the dashboard.
+model CareerTestAttempt {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level          String    // "9-10" | "11-12" | "grad"
+  age            Int?      // as given on the intro page; decides the parent-consent rule
+  answers        Json      // 50 answers: Part A 0–4, Part B the original option index 0–3
+  interestScores Json      // { R, I, A, S, E, C } 0–20 each, worked out on the server
+  aptitudeScores Json      // { N, L, V, S } 0–5 each, worked out on the server
+  code           String    // top two interest types, e.g. "SI"
+  consentAt      DateTime? // when consent to save was given
+  parentConsent  Boolean   @default(false)
+  parentPhone    String?   // under 18 only: the consenting parent's phone
+  createdAt      DateTime  @default(now())
+
+  @@index([userId])
 }

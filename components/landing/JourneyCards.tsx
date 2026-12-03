@@ -1,6 +1,7 @@
 import Link from "next/link";
 import s from "./landing.module.css";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_UPDATES } from "@/lib/features";
+import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 
 const HE = "/courses/higher-education/after-12th";
 const STROKE = { fill: "none", stroke: "#115e59", strokeWidth: 2 } as const;
@@ -89,8 +90,12 @@ const LIVE_PATHS: typeof PATHS = [
   PATHS[5],
 ];
 
+// The "Free career test" card opens /career-test while the career test is switched on ("Coming soon" while off)
+const withCareerTest = (list: typeof PATHS): typeof PATHS =>
+  SHOW_CAREER_TEST ? list.map((p) => (p.icon === "test" ? { ...p, href: "/career-test" } : p)) : list;
+
 export default function JourneyCards({ abroad = false }: { abroad?: boolean }) {
-  const base = SHOW_COLLEGES ? LIVE_PATHS : PATHS;
+  const base = withCareerTest(SHOW_COLLEGES ? LIVE_PATHS : PATHS);
   const paths = abroad ? [...base, ABROAD_PATH] : base;
   return (
     <section className={`${s.wrap} ${s.section}`} aria-labelledby="home-journey">
