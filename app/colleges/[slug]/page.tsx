@@ -290,10 +290,13 @@ export default async function CollegePage({ params }: Props) {
                   </tbody>
                 </table>
               </div>
-              <p className={s.note}>
-                Fees are shown exactly as the college publishes them, for the year shown. Hostel is charged
-                separately. Check the official fee page for what is included before you pay.
-              </p>
+              {/* Only when at least one course above shows a fee figure (with none, the note reads oddly) */}
+              {c.courses.some((k) => feeLines(k).length > 0) && (
+                <p className={s.note}>
+                  Fees are shown exactly as the college publishes them, for the year shown. Hostel is charged
+                  separately. Check the official fee page for what is included before you pay.
+                </p>
+              )}
               <SourceList
                 college={c}
                 items={c.courses.flatMap((k) => [
