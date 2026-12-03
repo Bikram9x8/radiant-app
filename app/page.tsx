@@ -32,13 +32,14 @@ export const metadata: Metadata = {
 };
 
 // Cached and rebuilt in the background at most every 5 minutes (the same page for every visitor).
-// Logged-in visitors are sent to /dashboard by middleware.ts before this page is served, so the page
-// itself reads no cookies or headers. Only VERIFIED / approved data is queried, as before.
+// Logged-in and logged-out visitors get this same page (the page reads no cookies or headers); the few
+// parts that change when logged in (header menu, join banner) read the session in the browser.
+// Only VERIFIED / approved data is queried, as before.
 export const revalidate = 300;
 
 // Homepage (Phase 2 "Teal + Coral", radiant-design/home-teal-coral.html).
-// Logged-in visitors go to their dashboard (middleware.ts). Colleges, course chips, guides and the career
-// test are sample or "Coming soon" (clearly marked); "Recently added" is real data.
+// The same homepage for logged-in visitors (no redirect to /dashboard). Colleges, course chips, guides (and
+// the career test while switched off) are sample or "Coming soon" (clearly marked); "Recently added" is real data.
 export default async function Home() {
   const latestOpportunities = await prisma.opportunity.findMany({
     // School posts are left out while School Education is switched off

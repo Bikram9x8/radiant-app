@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -11,6 +11,18 @@ import s from "@/components/site-chrome.module.css";
 import RadiantLogo from "@/components/brand/RadiantLogo";
 import { useNavSection } from "@/components/nav-section";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_SCHOOL, SHOW_UPDATES } from "@/lib/features";
+import { safeReturnTo, withReturnTo } from "@/lib/return-to";
+
+// The header's "Log in" / "Sign up free": come back to the page they were clicked on (with its filters).
+// Not from the homepage or the login/signup pages, where the usual destination applies.
+function goToAuth(e: React.MouseEvent<HTMLAnchorElement>, path: string, push: (href: string) => void) {
+  // New tab / window: leave it to the browser
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const { pathname, search } = window.location;
+  if (pathname === "/" || pathname === "/login" || pathname === "/signup") return;
+  e.preventDefault();
+  push(withReturnTo(path, safeReturnTo(pathname + search)));
+}
 
 // Fonts + colour tokens for the header and the drawer (the drawer renders outside <header>)
 const chrome = `${s.chrome}`;
@@ -39,6 +51,7 @@ export default function Navbar() {
   const { data: session, status } = useSession();
   const user = session?.user;
   const pathname = usePathname();
+  const router = useRouter();
   const navSection = useNavSection();
   const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -130,7 +143,6 @@ export default function Navbar() {
     if (under("/blog")) return "blog";
     return null;
   })();
-  const homeHref = status === "authenticated" ? "/dashboard" : "/";
   // Drawer slide/fade: instant when the visitor asks for reduced motion
   const drawerTransition = reduceMotion ? { duration: 0 } : { duration: 0.3, ease: "easeInOut" as const };
 
@@ -140,7 +152,7 @@ export default function Navbar() {
         {/* The design's breakpoints: links from 1001px, "Log in" from 1181px, menu button below 1001px */}
         <div className={`${s.wrap} ${s.bar}`}>
           {/* Logo 32px tall like the design (mark 44 x 32), 28px on phones; it can shrink at 320px */}
-          <Link href={homeHref} className="flex min-w-0 shrink items-center rounded-lg">
+          <Link href="/" className="flex min-w-0 shrink items-center rounded-lg">
             <RadiantLogo className="w-full max-w-[121px] min-[601px]:max-w-[138px]" />
           </Link>
 
@@ -163,12 +175,14 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
+                  onClick={(e) => goToAuth(e, "/login", router.push)}
                   className={`${s.btn} ${s.btnOut} ${s.loginBtn} h-12 px-[22px] text-base`}
                 >
                   Log in
                 </Link>
                 <Link
                   href="/signup"
+                  onClick={(e) => goToAuth(e, "/signup", router.push)}
                   className={`${s.btn} ${s.btnDark} h-11 px-3.5 text-[15px] min-[601px]:h-12 min-[601px]:px-[22px] min-[601px]:text-base`}
                 >
                   Sign up free
@@ -253,12 +267,14 @@ export default function Navbar() {
                   <>
                     <Link
                       href="/login"
+                      onClick={(e) => goToAuth(e, "/login", router.push)}
                       className={`${s.btn} ${s.btnOut} h-[52px] w-full text-[17px]`}
                     >
                       Log in
                     </Link>
                     <Link
                       href="/signup"
+                      onClick={(e) => goToAuth(e, "/signup", router.push)}
                       className={`${s.btn} ${s.btnDark} h-[52px] w-full text-[17px]`}
                     >
                       Sign up free

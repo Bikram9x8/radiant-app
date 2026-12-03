@@ -1,13 +1,15 @@
 "use client";
 import { useId, useState } from "react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { PasswordField, authButton, authInput, authLabel, authLink } from "@/components/AuthLayout";
 import AuthLink from "@/components/auth/AuthLink";
 import { useToast } from "@/components/Toast";
 import { safeReturnTo, withReturnTo } from "@/lib/return-to";
 
-// returnTo: set only when login was opened from a page that wants the user back (MCQ test results)
+// returnTo: the page to go back to after login (a page that asked for it, the page the header's "Log in"
+// was clicked on, or middleware's callbackUrl). Without one, students go to the homepage and other roles
+// (admin, company) to /dashboard as before.
 export default function LoginForm({ returnTo: rawReturnTo = null }: { returnTo?: string | null }) {
   const returnTo = safeReturnTo(rawReturnTo);
   const router = useRouter();
@@ -30,7 +32,8 @@ export default function LoginForm({ returnTo: rawReturnTo = null }: { returnTo?:
       // Full load: closes the modal and shows the page fresh with the new session
       window.location.assign(returnTo);
     } else {
-      router.push("/dashboard");
+      const session = await getSession();
+      router.push(session?.user?.role === "STUDENT" ? "/" : "/dashboard");
       router.refresh();
     }
   }

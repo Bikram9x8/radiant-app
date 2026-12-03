@@ -7,12 +7,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   IconChevronDown,
+  IconCompass,
   IconFileText,
   IconLayoutDashboard,
   IconLogout,
   IconUser,
 } from "@tabler/icons-react";
 import s from "@/components/site-chrome.module.css";
+import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 
 type ProfileMenuProps = {
   email: string;
@@ -20,17 +22,19 @@ type ProfileMenuProps = {
 };
 
 // Which links each role gets. Log out is added separately because it is a
-// button, not a link.
+// button, not a link. Students land on the homepage after login, so the
+// dashboard is one click away here. "My career test" only while it is switched on.
 function profileLinks(role?: string) {
-  const links = [{ href: "/dashboard", label: "Dashboard", Icon: IconLayoutDashboard }];
+  const links = [{ href: "/dashboard", label: "My dashboard", Icon: IconLayoutDashboard }];
 
   if (role === "STUDENT") {
+    if (SHOW_CAREER_TEST) links.push({ href: "/career-test", label: "My career test", Icon: IconCompass });
     links.push(
-      { href: "/profile", label: "Profile", Icon: IconUser },
+      { href: "/profile", label: "Edit profile", Icon: IconUser },
       { href: "/my-applications", label: "My Applications", Icon: IconFileText }
     );
   } else if (role === "COMPANY") {
-    links.push({ href: "/company/profile", label: "Profile", Icon: IconUser });
+    links.push({ href: "/company/profile", label: "Edit profile", Icon: IconUser });
   }
 
   return links;

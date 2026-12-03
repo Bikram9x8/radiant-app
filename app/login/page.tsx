@@ -10,11 +10,12 @@ import AuthLayout from "@/components/AuthLayout";
 import LoginForm from "@/components/auth/LoginForm";
 import { safeReturnTo } from "@/lib/return-to";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
-  const { returnTo } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string; callbackUrl?: string }> }) {
+  // returnTo: set by pages that want the user back; callbackUrl: set by middleware.ts when a page needs a login
+  const { returnTo, callbackUrl } = await searchParams;
   return (
     <AuthLayout variant="login">
-      <LoginForm returnTo={safeReturnTo(returnTo)} />
+      <LoginForm returnTo={safeReturnTo(returnTo) ?? safeReturnTo(callbackUrl)} />
     </AuthLayout>
   );
 }
