@@ -2,7 +2,8 @@
 // a plain script: it prints each check and exits with code 1 if any fails.
 //   npx tsx scripts/test-career-score.ts
 import assert from "node:assert/strict";
-import { QA, QB, type TypeKey } from "../lib/career-test/data";
+import { QB, type LevelKey, type TypeKey } from "../lib/career-test/data";
+import { INTEREST_ITEMS, interestItems } from "../lib/career-test/items";
 import {
   aptitudeLevel,
   computeResult,
@@ -28,31 +29,37 @@ function check(name: string, fn: () => void) {
   }
 }
 
-const allZero: Answers = [...QA.map(() => 0), ...QB.map(() => -1)]; // -1 never matches a correct index
-const allMaxRight: Answers = [...QA.map(() => 4), ...QB.map((q) => q[3])];
+const ITEMS = interestItems("11-12");
+const allZero: Answers = [...ITEMS.map(() => 0), ...QB.map(() => -1)]; // -1 never matches a correct index
+const allMaxRight: Answers = [...ITEMS.map(() => 4), ...QB.map((q) => q[3])];
 const empty: Answers = Array(50).fill(null);
 
-check("data: 30 interest items (5 per type) and 20 aptitude questions (5 per area)", () => {
-  assert.equal(QA.length, 30);
+check("data: 30 interest items per group (5 per type, same type order) and 20 aptitude questions (5 per area)", () => {
+  const ref = INTEREST_ITEMS["11-12"].map((q) => q[1]);
+  for (const lv of Object.keys(INTEREST_ITEMS) as LevelKey[]) {
+    const items = INTEREST_ITEMS[lv];
+    assert.equal(items.length, 30, lv);
+    for (const t of ["R", "I", "A", "S", "E", "C"]) assert.equal(items.filter((q) => q[1] === t).length, 5, `${lv} ${t}`);
+    assert.deepEqual(items.map((q) => q[1]), ref, `${lv} type order`);
+  }
   assert.equal(QB.length, 20);
-  for (const t of ["R", "I", "A", "S", "E", "C"]) assert.equal(QA.filter((q) => q[1] === t).length, 5, t);
   for (const a of ["N", "L", "V", "S"]) assert.equal(QB.filter((q) => q[0] === a).length, 5, a);
   for (const q of QB) assert.ok(q[3] >= 0 && q[3] <= 3 && q[2].length === 4, q[1]);
 });
 
 check("all zero: every type 0, every area 0, Needs practice", () => {
-  assert.deepEqual(scoreInterests(allZero), { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 });
+  assert.deepEqual(scoreInterests(allZero, "11-12"), { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 });
   assert.deepEqual(scoreAptitude(allZero), { N: 0, L: 0, V: 0, S: 0 });
   assert.equal(aptitudeLevel(0), "Needs practice");
 });
 
 check("unanswered (null) counts as 0", () => {
-  assert.deepEqual(scoreInterests(empty), { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 });
+  assert.deepEqual(scoreInterests(empty, "11-12"), { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 });
   assert.deepEqual(scoreAptitude(empty), { N: 0, L: 0, V: 0, S: 0 });
 });
 
 check("all max: every type 20, every area 5, Strong", () => {
-  assert.deepEqual(scoreInterests(allMaxRight), { R: 20, I: 20, A: 20, S: 20, E: 20, C: 20 });
+  assert.deepEqual(scoreInterests(allMaxRight, "11-12"), { R: 20, I: 20, A: 20, S: 20, E: 20, C: 20 });
   assert.deepEqual(scoreAptitude(allMaxRight), { N: 5, L: 5, V: 5, S: 5 });
   assert.equal(aptitudeLevel(5), "Strong");
 });
@@ -72,7 +79,7 @@ check("ties: equal pairs keep R, I, A, S, E, C order inside each score", () => {
 
 check("known sample: S and I first, code \"Social – Investigative\"", () => {
   // Part A: S items 4, I items 3, others 1; Part B: Numerical all right, Logical 3, Verbal 1, Spatial 0
-  const a: Answers = QA.map(([, t]) => (t === "S" ? 4 : t === "I" ? 3 : 1));
+  const a: Answers = ITEMS.map(([, t]) => (t === "S" ? 4 : t === "I" ? 3 : 1));
   QB.forEach(([area, , , correct], i) => {
     const right = area === "N" ? 5 : area === "L" ? 3 : area === "V" ? 1 : 0;
     const nth = QB.slice(0, i).filter((q) => q[0] === area).length; // 0..4 within its area
@@ -122,13 +129,13 @@ check("answer validation", () => {
 });
 
 check("sample answers are complete and fixed", () => {
-  assert.ok(validAnswers(sampleAnswers()));
-  assert.deepEqual(sampleAnswers(), sampleAnswers());
-  assert.deepEqual(computeResult(sampleAnswers(), "11-12").order.slice(0, 2), ["S", "I"]);
+  assert.ok(validAnswers(sampleAnswers("11-12")));
+  assert.deepEqual(sampleAnswers("11-12"), sampleAnswers("11-12"));
+  assert.deepEqual(computeResult(sampleAnswers("11-12"), "11-12").order.slice(0, 2), ["S", "I"]);
 });
 
 check("summary sentence", () => {
-  const r = computeResult(sampleAnswers(), "11-12"); // Social – Investigative; numerical, logical, verbal 4/5
+  const r = computeResult(sampleAnswers("11-12"), "11-12"); // Social – Investigative; numerical, logical, verbal 4/5
   assert.equal(
     summaryText(r),
     "You enjoy helping and teaching people, and researching and solving problems. Your strongest reasoning areas are numerical, logical, verbal. Below are directions that fit both.",
