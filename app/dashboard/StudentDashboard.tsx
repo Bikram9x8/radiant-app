@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  IconArrowRight,
   IconBook,
   IconBook2,
   IconCertificate,
@@ -12,8 +13,16 @@ import {
   IconTool,
 } from "@tabler/icons-react";
 import { StudyArt } from "@/components/AuthLayout";
-import { HigherArt, SchoolArt, TestArt } from "@/components/Illustrations";
+import { Accent } from "@/components/landing/Hero";
+import RevealOnScroll from "@/components/landing/RevealOnScroll";
+import s from "@/components/landing/landing.module.css";
+import d from "./dashboard.module.css";
 import { SHOW_SCHOOL } from "@/lib/features";
+import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
+
+// The student dashboard, in the homepage's style (components/landing): the same hero, journey cards,
+// list rows, career block, buttons, fonts and animations (one-time rise and underline draw, scroll reveal,
+// card lift), all off with reduced motion. Only what the homepage has no class for is in dashboard.module.css.
 
 type RecentApplication = {
   id: string;
@@ -26,37 +35,49 @@ type RecentApplication = {
   };
 };
 
-const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal";
+const STROKE = { fill: "none", stroke: "#115e59", strokeWidth: 2 } as const;
 
-const ALL_QUICK_LINKS = [
-  {
-    href: "/school",
-    label: "School Education",
-    desc: "Pick your board and class",
-    colour: "bg-tint-teal text-teal-dark",
-    Art: SchoolArt,
-  },
-  {
-    href: "/higher",
-    label: "Higher Education",
-    desc: "Choose where you are in your studies",
-    colour: "pastel-mint",
-    Art: HigherArt,
-  },
-  {
-    href: "/opportunities",
-    label: "Tests",
-    desc: "Test series, chapter tests and DPPs",
-    colour: "pastel-yellow",
-    Art: TestArt,
-  },
+// Journey-card icons, drawn like the homepage's
+const ICONS = {
+  school: (
+    <g {...STROKE} strokeLinejoin="round">
+      <path d="M4 20V9l8-5 8 5v11" />
+      <path d="M9 20v-6h6v6" />
+    </g>
+  ),
+  higher: (
+    <g {...STROKE} strokeLinejoin="round">
+      <path d="M3 10 12 5l9 5-9 5z" />
+      <path d="M7 12v4c3 2 7 2 10 0v-4" />
+    </g>
+  ),
+  tests: (
+    <g {...STROKE} strokeLinecap="round">
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M9 8h6M9 12h6M9 16h3" />
+    </g>
+  ),
+  career: (
+    <g {...STROKE} strokeLinecap="round">
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" />
+    </g>
+  ),
+};
+
+const ALL_QUICK_LINKS: { href: string; label: string; desc: string; tint: string; icon: keyof typeof ICONS }[] = [
+  { href: "/school", label: "School Education", desc: "Pick your board and class", tint: "var(--tint-teal)", icon: "school" },
+  { href: "/higher", label: "Higher Education", desc: "Choose where you are in your studies", tint: "var(--tint-mint)", icon: "higher" },
+  { href: "/opportunities", label: "Tests", desc: "Test series, chapter tests and DPPs", tint: "var(--tint-sand)", icon: "tests" },
+  ...(SHOW_CAREER_TEST
+    ? [{ href: "/career-test", label: "Career Test", desc: "Find the stream, courses and fields that fit you", tint: "var(--tint-peach)", icon: "career" as const }]
+    : []),
 ];
 
 const ALL_LINK_GROUPS = [
   {
     label: "Tests",
-    colour: "pastel-yellow",
+    tint: "var(--tint-sand)",
     links: [
       { href: "/opportunities", label: "Test Series", Icon: IconFileText },
       { href: "/search?division=CBSE_SAMPLE_PAPERS", label: "CBSE Sample Papers", Icon: IconCertificate },
@@ -67,7 +88,7 @@ const ALL_LINK_GROUPS = [
   },
   {
     label: "Study material",
-    colour: "bg-tint-teal text-teal-dark",
+    tint: "var(--tint-teal)",
     links: [
       { href: "/search?division=NCERT_SOLUTION", label: "NCERT Solution", Icon: IconBook2 },
       { href: "/search?division=STUDY_PACKAGE", label: "Study Package", Icon: IconPackage },
@@ -75,7 +96,7 @@ const ALL_LINK_GROUPS = [
   },
   {
     label: "Career",
-    colour: "pastel-pink",
+    tint: "var(--tint-coral)",
     links: [
       { href: "/search?division=SKILL_BUILDING", label: "Skill Building", Icon: IconTool },
       { href: "/search?division=CAREER_COUNSELING", label: "Career Counseling", Icon: IconTargetArrow },
@@ -112,11 +133,11 @@ function ApplicationTrack({ status }: { status: string }) {
   // Rejected isn't a step on the way to Selected, so it gets no track
   if (reached === -1) {
     const label = status.charAt(0) + status.slice(1).toLowerCase();
-    return <p className="mt-3 text-sm font-semibold text-(--muted)">{label}</p>;
+    return <p className="text-sm font-semibold text-(--muted)">{label}</p>;
   }
 
   return (
-    <div className="mt-3 flex items-center gap-3">
+    <div className="flex items-center gap-3">
       <div aria-hidden="true" className="flex w-28 shrink-0 items-center">
         {TRACK.map((step, i) => (
           <div key={step.status} className={`flex items-center ${i === 0 ? "" : "flex-1"}`}>
@@ -147,137 +168,143 @@ export default function StudentDashboard({
   const firstName = fullName?.trim().split(/\s+/)[0];
 
   return (
-    <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      {/* Welcome */}
-      <section className="bg-tint-teal text-teal-dark rounded-[18px] border border-(--line) shadow-soft px-5 py-6 sm:px-10 sm:py-10 grid grid-cols-[1fr_auto] items-center gap-4 sm:gap-8">
-        <div className="min-w-0">
-          <h1 className="font-display text-[40px] leading-[0.95] font-extrabold uppercase text-(--ink) sm:text-6xl">
-            Welcome <span className="font-serif font-normal normal-case italic text-(--teal)">back</span>
-            {firstName ? `, ${firstName}` : ""}
+    <div className={`${s.landing} flex-1`}>
+      {/* Welcome: the homepage hero, with the study illustration where the homepage has its college finder */}
+      <div className={`${s.wrap} ${s.hero}`}>
+        <span className={`${s.blob} ${s.blobA}`} aria-hidden="true" />
+        <span className={`${s.blob} ${s.blobB}`} aria-hidden="true" />
+
+        <div className={s.heroText}>
+          {/* The student's name in a small line above the headline, so a long name never crowds it */}
+          <p className={`${d.hello} ${s.enter}`}>{firstName ? `Hi, ${firstName}` : "Hi there"}</p>
+          <h1 className={s.h1}>
+            <span className={s.line}>
+              Welcome <Accent>back.</Accent>
+            </span>
+            <span className={s.line}>
+              Practise <Accent coral>today.</Accent>
+            </span>
+            <span className={s.line}>
+              Build your <Accent>career.</Accent>
+            </span>
           </h1>
-          <p className="mt-3 max-w-prose text-(--muted) sm:text-lg">
-            Practice tests, career tools, and more — all in one place.
-          </p>
-          <Link
-            href="/profile"
-            className={`mt-5 inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-(--btn-line) bg-white px-5 text-sm font-bold text-(--ink) hover:border-(--ink) ${focusRing}`}
-          >
-            Edit profile
-          </Link>
-        </div>
-        <StudyArt className="w-24 sm:w-56 lg:w-72" />
-      </section>
-
-      {/* Quick links */}
-      <section aria-labelledby="quick-links" className="mt-4 sm:mt-6">
-        <h2 id="quick-links" className="sr-only">
-          Quick links
-        </h2>
-        <div className={`grid gap-4 sm:gap-6 ${quickLinks.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-          {quickLinks.map(({ href, label, desc, colour, Art }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`card-lift ${colour} flex items-center justify-between gap-4 p-5 md:flex-col md:items-start md:p-6 ${focusRing}`}
-            >
-              <span className="min-w-0">
-                <span className="block font-display text-[26px] leading-none font-extrabold uppercase text-(--ink)">{label}</span>
-                <span className="mt-1 block text-sm text-(--muted)">{desc}</span>
-              </span>
-              <span aria-hidden="true" className="shrink-0 md:self-end">
-                <Art className="w-24 md:w-44 lg:w-52" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <div className="mt-4 sm:mt-6 grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Recent applications */}
-        <section aria-labelledby="recent-applications" className="card p-5 sm:p-6 lg:col-span-7">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 id="recent-applications" className="font-display text-2xl leading-none font-extrabold uppercase text-(--ink)">
-              Recent applications
-            </h2>
-            <Link
-              href="/my-applications"
-              className={`rounded text-sm font-semibold text-(--teal-dark) hover:underline ${focusRing}`}
-            >
-              My Applications
+          <p className={`${s.lead} ${s.enter}`}>Practice tests, career tools, and more — all in one place.</p>
+          <div className={`${s.cta} ${s.enter}`}>
+            {SHOW_CAREER_TEST ? (
+              <Link href="/career-test" className={`${s.btn} ${s.pri}`}>
+                Take the career test
+              </Link>
+            ) : (
+              <Link href="/opportunities" className={`${s.btn} ${s.pri}`}>
+                Browse tests
+              </Link>
+            )}
+            <Link href="/profile" className={`${s.btn} ${s.out}`}>
+              Edit profile
             </Link>
           </div>
+        </div>
 
-          {applications.length === 0 ? (
-            <div className="mt-4">
-              <p className="text-(--muted)">You haven&apos;t applied to anything yet.</p>
-              <Link
-                href="/opportunities"
-                className={`mt-4 inline-flex min-h-[44px] items-center rounded-full bg-(--teal) px-5 text-sm font-bold text-white hover:bg-(--teal-dark) ${focusRing}`}
-              >
-                Browse opportunities
+        <StudyArt className={d.heroArt} />
+      </div>
+
+      {/* Quick links: the homepage's journey cards */}
+      <section className={`${s.wrap} ${s.section}`} aria-labelledby="quick-links" style={{ marginTop: 0 }}>
+        <h2 id="quick-links" className={s.h2}>
+          Where to <span className={s.ser}>next?</span>
+        </h2>
+        <ul className={`${s.paths} m-0 list-none p-0`}>
+          {quickLinks.map((l) => (
+            <li key={l.href} className="flex">
+              <Link href={l.href} className={`${s.sticker} ${s.path} w-full`}>
+                <span className={s.ico} style={{ background: l.tint }} aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" focusable="false">
+                    {ICONS[l.icon]}
+                  </svg>
+                </span>
+                <h3 className={s.h3}>{l.label}</h3>
+                <p>{l.desc}</p>
+                <span className={s.go} aria-hidden="true">
+                  Explore →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Recent applications and Practice and study: the homepage's "Recently added" layout */}
+      <section className={`${s.wrap} ${s.section}`} aria-labelledby="recent-applications">
+        <div className={s.recentGrid}>
+          <div>
+            <div className={s.recentHead}>
+              <h2 id="recent-applications" className={s.h2}>
+                Recent <span className={s.ser}>applications</span>
+              </h2>
+              <Link href="/my-applications" className={s.viewAll}>
+                My Applications →
               </Link>
             </div>
-          ) : (
-            <ul className="mt-2 divide-y divide-(--line)">
-              {applications.map((app) => (
-                <li key={app.id} className="py-4 last:pb-0">
-                  <Link
-                    href={`/opportunities/${app.opportunity.id}`}
-                    className={`rounded font-semibold text-(--ink) hover:text-(--teal-dark) hover:underline ${focusRing}`}
-                  >
-                    {app.opportunity.title}
-                  </Link>
-                  <p className="mt-1 text-sm text-(--muted)">
-                    {app.opportunity.company?.companyName
-                      ? `${app.opportunity.company.companyName}, applied `
-                      : "Applied "}
-                    {app.appliedAt.toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                      timeZone: "Asia/Kolkata",
-                    })}
-                  </p>
-                  <ApplicationTrack status={app.status} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
 
-        {/* Practice and study */}
-        <section aria-labelledby="practice-and-study" className="card p-5 sm:p-6 lg:col-span-5">
-          <h2 id="practice-and-study" className="font-display text-2xl leading-none font-extrabold uppercase text-(--ink)">
-            Practice and study
-          </h2>
-          <div className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-1">
+            {applications.length === 0 ? (
+              <div className={`${s.sticker} ${d.empty}`}>
+                <p>You haven&apos;t applied to anything yet.</p>
+                <Link href="/opportunities" className={`${s.btn} ${s.pri}`}>
+                  Browse opportunities
+                </Link>
+              </div>
+            ) : (
+              <ul className={`${s.sticker} ${s.recentList}`}>
+                {applications.map((app) => (
+                  <li key={app.id} className={d.appRow}>
+                    <span className="min-w-0">
+                      <Link href={`/opportunities/${app.opportunity.id}`}>{app.opportunity.title}</Link>
+                      <small>
+                        {app.opportunity.company?.companyName
+                          ? `${app.opportunity.company.companyName}, applied `
+                          : "Applied "}
+                        {app.appliedAt.toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          timeZone: "Asia/Kolkata",
+                        })}
+                      </small>
+                    </span>
+                    <ApplicationTrack status={app.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <aside aria-labelledby="practice-and-study" className={`${s.sticker} ${d.panel}`}>
+            <h2 id="practice-and-study">Practice and study</h2>
             {linkGroups.map((group) => (
-              <div key={group.label} className={group.label === "Tests" ? "sm:row-span-2 lg:row-span-1" : ""}>
-                <h3 className="text-sm font-semibold text-(--muted)">{group.label}</h3>
-                <ul className="mt-1">
+              <div key={group.label} className={d.group}>
+                <h3>{group.label}</h3>
+                <ul>
                   {group.links.map(({ href, label, Icon }) => (
                     <li key={label}>
-                      <Link
-                        href={href}
-                        className={`-mx-2 flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-sm font-semibold text-(--ink) hover:bg-[#f6f8fb] hover:text-(--teal-dark) ${focusRing}`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`${group.colour} flex h-8 w-8 shrink-0 items-center justify-center rounded-lg`}
-                        >
-                          <Icon size={18} stroke={2} />
+                      <Link href={href}>
+                        <span aria-hidden="true" className={d.linkIco} style={{ background: group.tint }}>
+                          <Icon size={18} stroke={2} color="#115e59" />
                         </span>
                         {label}
+                        <IconArrowRight size={16} aria-hidden="true" className={s.arrow} />
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
-          </div>
-        </section>
-      </div>
+          </aside>
+        </div>
+      </section>
+
       {careerTest}
+      <div className={d.end} aria-hidden="true" />
+      <RevealOnScroll />
     </div>
   );
 }

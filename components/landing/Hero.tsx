@@ -6,7 +6,7 @@ import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_UPDATES } from "@/lib/features";
 
 // Hand-drawn underline under an accent word (drawDelay: start of its draw animation, when it differs
 // from the timing in landing.module.css)
-function Underline({ drawDelay }: { drawDelay?: string } = {}) {
+export function Underline({ drawDelay }: { drawDelay?: string } = {}) {
   return (
     <svg className={s.ul} viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path d="M3 8 Q 60 1 110 6 T 197 5" {...(drawDelay ? { style: { animationDelay: drawDelay } } : {})} />
@@ -14,7 +14,7 @@ function Underline({ drawDelay }: { drawDelay?: string } = {}) {
   );
 }
 
-function Accent({ children, coral = false }: { children: React.ReactNode; coral?: boolean }) {
+export function Accent({ children, coral = false }: { children: React.ReactNode; coral?: boolean }) {
   return (
     <span className={`${s.ser} ${coral ? s.serCoral : ""}`}>
       {children}
