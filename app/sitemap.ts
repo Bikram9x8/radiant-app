@@ -27,8 +27,9 @@ function checkSitemap(entries: Entry[]): Entry[] {
   return entries;
 }
 
-// Rebuilt at most once an hour, so a newly verified college or update is listed without a new deploy
-export const revalidate = 3600;
+// Built on each request, so a newly verified college or update is listed at once without a deploy (the
+// hourly rebuild it had before never ran on Vercel: the build-time copy stayed live until the next deploy)
+export const dynamic = "force-dynamic";
 
 /** The latest of some YYYY-MM-DD dates, or undefined (then the entry gets no <lastmod>) */
 const latest = (dates: (string | null | undefined)[]) =>
@@ -87,7 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = allPosts();
 
   // Colleges: the database is read only while the switch is on (imported here, so an "off" build never
-  // loads it). Read at build time like the rest of this file; draft colleges are never listed.
+  // loads it). Read on each request like the rest of this file; draft colleges are never listed.
   // Exam pages (/colleges/exam/...) are listed for each exam a verified course accepts.
   const colleges = SHOW_COLLEGES ? await collegeEntries(page) : [];
   const updates = SHOW_UPDATES ? await updatesEntry(page) : [];
