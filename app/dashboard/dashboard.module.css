@@ -1,0 +1,201 @@
+/* Student dashboard: the few things the homepage styles (components/landing/landing.module.css) don't have.
+   Everything else on the dashboard uses the homepage's own classes, so both pages look and move the same. */
+
+/* The hero's right column: the study illustration instead of the homepage's college finder */
+.heroArt {
+  justify-self: center;
+  width: 100%;
+  max-width: 460px;
+}
+
+/* "Hi, <first name>" above the headline; a long name wraps instead of running past the column */
+.hello {
+  margin: 0 0 14px;
+  color: var(--teal-dark);
+  font-size: 20px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Application rows: title and date on the left, the progress track on the right (stacked on phones) */
+.appRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 16px 20px;
+}
+
+.appRow a {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.appRow a:hover {
+  color: var(--teal-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.appRow small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.empty {
+  margin-top: 20px;
+  padding: 24px;
+}
+
+.empty p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+/* "Practice and study" panel beside the applications */
+.panel {
+  padding: 22px;
+}
+
+.panel h2 {
+  margin: 0;
+  font-family: var(--disp);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.group + .group {
+  margin-top: 14px;
+}
+
+.group h3 {
+  margin: 14px 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.group a:hover {
+  background: #f6f8fb;
+  color: var(--teal-dark);
+}
+
+.linkIco {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  transition: rotate 300ms ease;
+}
+
+.group a:hover .linkIco {
+  rotate: -10deg;
+}
+
+/* Career test card: the student's own top two types stand out in the six-type grid */
+.mine {
+  border-color: var(--teal) !important;
+  background: var(--teal) !important;
+  color: #ffffff;
+}
+
+.careerNote {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.careerCode {
+  margin: 14px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.careerBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.careerBtns form {
+  display: contents;
+}
+
+/* The six-type grid: the long names ("Investigative", "Conventional") scale with the screen so they always fit
+   their card (24px on wide screens, as on the homepage) */
+ul.typesFit li {
+  font-size: clamp(16px, 1.7vw, 24px);
+}
+
+/* Bottom spacing like the homepage's last block */
+.end {
+  height: 80px;
+}
+
+@media (max-width: 860px) {
+  .heroArt {
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 600px) {
+  .heroArt {
+    max-width: 220px;
+  }
+
+  ul.typesFit li {
+    padding: 12px 8px;
+  }
+
+  .end {
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group a,
+  .linkIco {
+    transition: none;
+  }
+}
+
+/* Very narrow phones (320px): smaller again, and a word may break rather than overflow the card */
+@media (max-width: 360px) {
+  ul.typesFit li {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+}
