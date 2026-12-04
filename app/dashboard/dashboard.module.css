@@ -1,13 +1,6 @@
 /* Student dashboard: the few things the homepage styles (components/landing/landing.module.css) don't have.
    Everything else on the dashboard uses the homepage's own classes, so both pages look and move the same. */
 
-/* The hero's right column: the study illustration instead of the homepage's college finder */
-.heroArt {
-  justify-self: center;
-  width: 100%;
-  max-width: 460px;
-}
-
 /* "Hi, <first name>" above the headline; a long name wraps instead of running past the column */
 .hello {
   margin: 0 0 14px;
@@ -165,17 +158,7 @@ ul.typesFit li {
   height: 80px;
 }
 
-@media (max-width: 860px) {
-  .heroArt {
-    max-width: 300px;
-  }
-}
-
 @media (max-width: 600px) {
-  .heroArt {
-    max-width: 220px;
-  }
-
   ul.typesFit li {
     padding: 12px 8px;
   }

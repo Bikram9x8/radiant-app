@@ -79,11 +79,19 @@ if (user.role === "STUDENT") {
       },
     });
 
+    // The homepage's college finder, loaded exactly as app/page.tsx does: only while Colleges is live (written on
+    // process.env itself so the bundler drops the finder's client code while the switch is off), with the same
+    // VERIFIED colleges. Without it the dashboard shows the homepage's sample pass, as the homepage does.
+    const collegesLive = process.env.NEXT_PUBLIC_SHOW_COLLEGES === "true";
+    const colleges = collegesLive ? await (await import("@/lib/colleges/data")).verifiedColleges() : null;
+    const CollegeFinderPass = collegesLive ? (await import("@/components/landing/CollegeFinderPass")).default : null;
+
     return (
       <StudentDashboard
         fullName={studentProfile?.fullName}
         applications={studentProfile?.applications ?? []}
         careerTest={SHOW_CAREER_TEST ? <CareerTestCard userId={user.id} /> : undefined}
+        finder={CollegeFinderPass && colleges ? <CollegeFinderPass colleges={colleges} /> : undefined}
       />
     );
   }

@@ -71,6 +71,27 @@ function RotatingAccent() {
   );
 }
 
+// Slim site search under the hero buttons (searches posts: tests, notes, solutions; colleges, courses and
+// exams too while Colleges is on). Also used on the student dashboard, under its welcome heading.
+export function HeroSearch() {
+  return (
+    <form action="/search" method="get" role="search" className={`${s.search} ${s.enter}`}>
+      <label htmlFor="home-search" className="sr-only">
+        {SHOW_COLLEGES ? "Search colleges, exams and tests" : "Search tests and topics"}
+      </label>
+      <IconSearch aria-hidden="true" size={20} className="shrink-0 text-(--muted)" />
+      {/* /search finds colleges, courses and exams too while Colleges is on */}
+      <input
+        id="home-search"
+        name="q"
+        type="text"
+        placeholder={SHOW_COLLEGES ? "Search colleges, exams or tests" : "Search a test or topic"}
+      />
+      <button type="submit">Search</button>
+    </form>
+  );
+}
+
 // The hero's small tags while Colleges is on: only true things (Latest openings and Study abroad only
 // while their switches are on)
 const LIVE_TAGS = [
@@ -133,21 +154,7 @@ export default function Hero({ finder }: { finder?: React.ReactNode } = {}) {
           </div>
         )}
 
-        {/* Slim site search (searches posts: tests, notes, solutions) */}
-        <form action="/search" method="get" role="search" className={`${s.search} ${s.enter}`}>
-          <label htmlFor="home-search" className="sr-only">
-            {SHOW_COLLEGES ? "Search colleges, exams and tests" : "Search tests and topics"}
-          </label>
-          <IconSearch aria-hidden="true" size={20} className="shrink-0 text-(--muted)" />
-          {/* /search finds colleges, courses and exams too while Colleges is on */}
-          <input
-            id="home-search"
-            name="q"
-            type="text"
-            placeholder={SHOW_COLLEGES ? "Search colleges, exams or tests" : "Search a test or topic"}
-          />
-          <button type="submit">Search</button>
-        </form>
+        <HeroSearch />
 
         {/* With Colleges on, the tags name only sections that have real content (each switched one) */}
         {SHOW_COLLEGES ? (
