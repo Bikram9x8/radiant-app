@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AREAS, LIK, QA, QB, TOTAL_QUESTIONS } from "@/lib/career-test/data";
+import { AREAS, LIK, QB } from "@/lib/career-test/data";
+import { PART_A, TOTAL_QUESTIONS, interestItems } from "@/lib/career-test/items";
 import { useProgress, writeProgress, type Progress } from "@/lib/career-test/progress";
 import s from "./career.module.css";
 
-const PART_A = QA.length;
 const ADVANCE_MS = 250;
 const LETTERS = "ABCD";
 
@@ -151,7 +151,7 @@ export default function Take() {
       <div key={qi} className={s.qcard}>
         <p className={s.prompt}>{isA ? "How much would you like doing this?" : "Choose one answer"}</p>
         <h2 id="ct-q" ref={heading} tabIndex={-1} className={s.qtext}>
-          {isA ? QA[qi][0] : b![1]}
+          {isA ? interestItems(p.level)[qi][0] : b![1]}
         </h2>
 
         {isA ? (

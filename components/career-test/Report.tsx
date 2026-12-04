@@ -15,7 +15,6 @@ export default function Report({
   available,
   siteUrl,
   disclaimer,
-  credit,
 }: {
   r: ReturnType<typeof computeResult>;
   level: LevelKey;
@@ -25,7 +24,6 @@ export default function Report({
   available: Available;
   siteUrl: string;
   disclaimer: string;
-  credit: string;
 }) {
   const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
   return (
@@ -148,7 +146,6 @@ export default function Report({
         <p>
           <strong>{disclaimer}</strong>
         </p>
-        <p className={s.credit}>{credit}</p>
       </section>
     </article>
   );

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { LEVELS, TOTAL_QUESTIONS, TYPES, TYPE_ORDER, type LevelKey } from "@/lib/career-test/data";
+import { LEVELS, TYPES, TYPE_ORDER, type LevelKey } from "@/lib/career-test/data";
+import { TOTAL_QUESTIONS } from "@/lib/career-test/items";
 import { newProgress, useOwner, useProgress, writeProgress } from "@/lib/career-test/progress";
 import s from "./career.module.css";
 
@@ -167,7 +168,7 @@ export default function Intro() {
             01
           </div>
           <h3>Your interests</h3>
-          <p>30 work activities. Say how much you&rsquo;d like each one. There are no right or wrong answers.</p>
+          <p>30 activities, written for your class group. Say how much you&rsquo;d like each one. There are no right or wrong answers.</p>
         </li>
         <li className={`${s.card} ${s.cardLift}`}>
           <div className={s.stepNo} style={{ color: "var(--teal-dark)" }}>

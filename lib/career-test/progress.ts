@@ -6,7 +6,8 @@
 // to log in sees nothing of it, and starting their own test replaces it.
 import { useMemo, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
-import { QB, TOTAL_QUESTIONS, type LevelKey } from "./data";
+import { QB, type LevelKey } from "./data";
+import { TOTAL_QUESTIONS } from "./items";
 import type { Answers } from "./score";
 
 const KEY = "radiant-career-test-v1";

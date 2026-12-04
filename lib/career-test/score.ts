@@ -5,19 +5,18 @@
 // - [30..49] Part B: the ORIGINAL index (0–3) of the option the student picked. Options are shuffled on
 //            screen, but the stored value is always the option's position in QB, so scoring never
 //            depends on the on-screen order.
-import { AREAS, AREA_ORDER, DIR, QA, QB, TYPES, TYPE_ORDER, type AreaKey, type LevelKey, type TypeKey } from "./data";
+import { AREAS, AREA_ORDER, DIR, QB, TYPES, TYPE_ORDER, type AreaKey, type LevelKey, type TypeKey } from "./data";
+import { PART_A, TOTAL_QUESTIONS, interestItems } from "./items";
 
 export type Answers = (number | null)[];
 export type InterestScores = Record<TypeKey, number>;
 export type AptitudeScores = Record<AreaKey, number>;
 export type AptitudeLevel = "Strong" | "Average" | "Needs practice";
 
-const PART_A = QA.length; // 30
-
-/** Score per RIASEC type = sum of its 5 items (0–20). Unanswered items count as 0. */
-export function scoreInterests(answers: Answers): InterestScores {
+/** Score per RIASEC type = sum of its 5 items (0–20) in the group's own item list. Unanswered items count as 0. */
+export function scoreInterests(answers: Answers, level: LevelKey): InterestScores {
   const s: InterestScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
-  QA.forEach(([, type], i) => {
+  interestItems(level).forEach(([, type], i) => {
     const v = answers[i];
     if (typeof v === "number" && v >= 0 && v <= 4) s[type] += v;
   });
@@ -85,7 +84,7 @@ export function directionsFor(level: LevelKey, order: TypeKey[]): Direction[] {
 
 /** Everything the result page and the report show, from the answers alone */
 export function computeResult(answers: Answers, level: LevelKey) {
-  const interests = scoreInterests(answers);
+  const interests = scoreInterests(answers, level);
   const aptitude = scoreAptitude(answers);
   const order = topTypes(interests);
   return {
@@ -133,7 +132,7 @@ export function directionLinks(dir: Direction, available: { courses: string[]; e
 
 /** A complete, valid set of 50 answers (Part A 0–4, Part B 0–3, all whole numbers), or null */
 export function validAnswers(x: unknown): number[] | null {
-  if (!Array.isArray(x) || x.length !== QA.length + QB.length) return null;
+  if (!Array.isArray(x) || x.length !== TOTAL_QUESTIONS) return null;
   const ok = x.every((v, i) => Number.isInteger(v) && v >= 0 && v <= (i < PART_A ? 4 : 3));
   return ok ? (x as number[]) : null;
 }
@@ -141,9 +140,9 @@ export function validAnswers(x: unknown): number[] | null {
 // ---------- Sample result ----------
 /** Fixed sample answers for "See a sample result" (labelled SAMPLE, never saved). Deterministic, so the
  *  sample looks the same for everyone: strongest in Social and Investigative, most reasoning answers right. */
-export function sampleAnswers(): Answers {
+export function sampleAnswers(level: LevelKey): Answers {
   const pts: Record<string, number> = { S: 4, I: 3, A: 2, E: 2, C: 1, R: 1 };
-  const a: Answers = QA.map(([, t], i) => Math.min(4, pts[t] + (i % 3 === 0 && t !== "S" && t !== "I" ? 1 : 0)));
+  const a: Answers = interestItems(level).map(([, t], i) => Math.min(4, pts[t] + (i % 3 === 0 && t !== "S" && t !== "I" ? 1 : 0)));
   QB.forEach(([, , , correct], i) => a.push(i % 4 === 3 ? (correct + 1) % 4 : correct));
   return a;
 }

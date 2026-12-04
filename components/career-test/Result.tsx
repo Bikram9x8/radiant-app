@@ -22,8 +22,6 @@ import Report from "./Report";
 import SaveBox from "./SaveBox";
 import s from "./career.module.css";
 
-export const CREDIT =
-  "Part A includes information from the O*NET Career Exploration Tools by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA).";
 export const DISCLAIMER =
   "These are directions to explore, not a final answer. Talk them over with your parents, teachers or a Radiant counsellor.";
 
@@ -74,7 +72,7 @@ export default function Result({
   const progress = useProgress();
 
   const data = useMemo<{ answers: Answers; level: LevelKey } | null>(() => {
-    if (sample) return { answers: sampleAnswers(), level: sampleLevel };
+    if (sample) return { answers: sampleAnswers(sampleLevel), level: sampleLevel };
     if (saved) return { answers: saved.answers, level: saved.level };
     if (progress && progress.finishedAt)
       return { answers: progress.answers, level: progress.level };
@@ -312,7 +310,7 @@ export default function Result({
         )}
 
         <p className={s.small}>
-          {DISCLAIMER} {CREDIT}
+          {DISCLAIMER}
         </p>
       </section>
       <Report
@@ -324,7 +322,6 @@ export default function Result({
         available={available}
         siteUrl={siteUrl}
         disclaimer={DISCLAIMER}
-        credit={CREDIT}
       />
     </>
   );

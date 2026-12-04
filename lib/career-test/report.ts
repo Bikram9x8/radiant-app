@@ -60,7 +60,7 @@ export const NEXT_STEPS: Record<LevelKey, string[]> = {
 };
 
 export const ABOUT_TEST = [
-  "Part A has 30 work activities from the O*NET Mini Interest Profiler. You said how much you would like each one; each of the six interest types (Realistic, Investigative, Artistic, Social, Enterprising, Conventional) gets 0 to 20 points. Your interest code is your two highest types.",
+  "Part A has 30 activities written for your class group (Class 9–10, Class 11–12 or graduates). You said how much you would like each one; each of the six interest types (Realistic, Investigative, Artistic, Social, Enterprising, Conventional) gets 0 to 20 points. Your interest code is your two highest types.",
   "Part B has 20 short reasoning questions, five each in numbers, logic, words and shapes. Each area gets 0 to 5: 4–5 Strong, 2–3 Average, 0–1 Needs practice. It is not an IQ test and gives no IQ score.",
   "Directions come from your top three interest types and your class. They are starting points to explore.",
 ];

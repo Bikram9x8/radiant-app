@@ -1,8 +1,8 @@
-// Career test interest items for Class 9–10 (draft, batch 2). Our own wording, written for 14–16 year olds:
+// Career test interest items for Class 9–10. Our own wording, written for 14–16 year olds:
 // simpler words than Class 11–12, at most 10 words each, only things a student can picture doing at school, at
-// home, in hobbies or in the neighbourhood. Nothing imports this file yet, so the live test is unchanged.
-// Same shape as QA in data.ts ([activity, RIASEC type]), so scoreInterests() works on it without changes:
-// 30 items, 5 per type, in the same repeating order R, I, A, S, E, C.
+// home, in hobbies or in the neighbourhood.
+// Used for this group's Part A via items.ts. Each item is [activity, RIASEC type]: 30 items, 5 per type, in the
+// repeating order R, I, A, S, E, C (the same in every group, which scoring relies on).
 // Pure data: safe on server and client.
 import type { TypeKey } from "./data";
 
