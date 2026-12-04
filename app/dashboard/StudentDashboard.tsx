@@ -12,8 +12,8 @@ import {
   IconTargetArrow,
   IconTool,
 } from "@tabler/icons-react";
-import { StudyArt } from "@/components/AuthLayout";
-import { Accent } from "@/components/landing/Hero";
+import AdmissionPass from "@/components/landing/AdmissionPass";
+import { Accent, HeroSearch } from "@/components/landing/Hero";
 import RevealOnScroll from "@/components/landing/RevealOnScroll";
 import s from "@/components/landing/landing.module.css";
 import d from "./dashboard.module.css";
@@ -159,17 +159,20 @@ export default function StudentDashboard({
   fullName,
   applications,
   careerTest,
+  finder,
 }: {
   fullName?: string | null;
   applications: RecentApplication[];
   /** "My career test" card (only while the career test is switched on) */
   careerTest?: ReactNode;
+  /** The homepage's college finder (while Colleges is live); without it, the homepage's sample pass */
+  finder?: ReactNode;
 }) {
   const firstName = fullName?.trim().split(/\s+/)[0];
 
   return (
     <div className={`${s.landing} flex-1`}>
-      {/* Welcome: the homepage hero, with the study illustration where the homepage has its college finder */}
+      {/* Welcome: the homepage hero, with the homepage's own search bar and college finder (Hero.tsx) */}
       <div className={`${s.wrap} ${s.hero}`}>
         <span className={`${s.blob} ${s.blobA}`} aria-hidden="true" />
         <span className={`${s.blob} ${s.blobB}`} aria-hidden="true" />
@@ -203,9 +206,10 @@ export default function StudentDashboard({
               Edit profile
             </Link>
           </div>
+          <HeroSearch />
         </div>
 
-        <StudyArt className={d.heroArt} />
+        {finder ?? <AdmissionPass />}
       </div>
 
       {/* Quick links: the homepage's journey cards */}
