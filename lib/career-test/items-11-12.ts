@@ -17,7 +17,7 @@ export const QA_11_12: [string, TypeKey][] = [
   ["Build a working model or robot for a science fair", "R"],
   ["Work through a tough maths or physics problem for fun", "I"],
   ["Write stories, poems or a blog", "A"],
-  ["Be the friend others come to when they are upset", "S"],
+  ["Listen to and calm down a friend who is upset", "S"],
   ["Lead a team as class monitor or event captain", "E"],
   ["Arrange files and lists so anyone can find things fast", "C"],
 
@@ -28,17 +28,17 @@ export const QA_11_12: [string, TypeKey][] = [
   ["Convince people to buy something you are selling", "E"],
   ["Enter data in a spreadsheet and check it for mistakes", "C"],
 
-  ["Play a sport that needs strength and stamina", "R"],
+  ["Repair a bicycle or put together a piece of furniture", "R"],
   ["Find out why a disease spreads in some places and not others", "I"],
   ["Sing, play an instrument or perform a dance on stage", "A"],
-  ["Explain a hard topic to a classmate until they understand", "S"],
+  ["Spend time with the elderly at an old-age home", "S"],
   ["Stand for election to the student council", "E"],
-  ["Make a timetable and see that everyone follows it", "C"],
+  ["Make a neat exam timetable for yourself or your class", "C"],
 
   ["Fix wiring or set up a solar panel on a roof", "R"],
   ["Read about how the human body or the brain works", "I"],
   ["Design clothes, posters or the look of a website", "A"],
   ["Collect books and clothes for children who need them", "S"],
   ["Plan how to make a profit from a school fair stall", "E"],
-  ["Fill in bank or admission forms correctly for others", "C"],
+  ["Fill in bank or admission forms carefully with no mistakes", "C"],
 ];
