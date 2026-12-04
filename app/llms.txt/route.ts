@@ -8,8 +8,9 @@ import { SITE_DESCRIPTION } from "@/lib/structured-data";
 // /llms.txt (https://llmstxt.org): a plain-text guide to the site for AI answer engines: what Radiant is,
 // how the facts are checked, the main sections and the pages in them, and how to reach us. Built from the
 // same VERIFIED data as the pages and the sitemap (sections behind a switch only while it is on).
-// Rebuilt at most once an hour.
-export const revalidate = 3600;
+// Built on each request, so a newly verified college is listed at once without a deploy (the hourly
+// rebuild it had before never ran on Vercel: the build-time copy stayed live until the next deploy).
+export const dynamic = "force-dynamic";
 
 const link = (name: string, path: string, note?: string) => `- [${name}](${absoluteUrl(path)})${note ? `: ${note}` : ""}`;
 
