@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SHOW_COLLEGES } from "@/lib/features";
 import { getVerifiedCollege } from "@/lib/colleges/data";
-import { COURSES_SOON, feeLines, NOT_AVAILABLE, place, years } from "@/lib/colleges/format";
+import { COURSES_SOON, feeLines, NOT_AVAILABLE, place, seatsLabel, years } from "@/lib/colleges/format";
 import type { CollegeView } from "@/lib/colleges/types";
 import { factSources } from "@/lib/colleges/fact-sources";
 import { formatDate } from "@/lib/abroad/format";
@@ -256,11 +256,14 @@ export default async function CollegePage({ params }: Props) {
                     {c.courses.map((k) => {
                       const fees = feeLines(k);
                       const sub = [k.specialization, k.level, k.stream, k.mode].filter(Boolean).join(" · ");
+                      const seats = seatsLabel(k.seats);
                       return (
                         <tr key={k.courseId}>
                           <th scope="row" data-l="Course">
                             <b>{k.name}</b>
                             {sub && <small>{sub}</small>}
+                            {/* Seats only when the college publishes an intake: no "Not available yet" line for it */}
+                            {seats && <small className={s.seats}>{seats}</small>}
                           </th>
                           <td data-l="Duration" className={k.durationYears ? undefined : s.na}>
                             {k.durationYears ? years(k.durationYears) : NOT_AVAILABLE}
