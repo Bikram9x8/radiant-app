@@ -10,6 +10,12 @@ export function years(n: number) {
   return `${n} ${n === 1 ? "year" : "years"}`;
 }
 
+/** "60 seats", "1,200 seats" (Indian grouping); null when the college publishes no intake, so nothing is shown */
+export function seatsLabel(n: number | null): string | null {
+  if (!n || n < 1) return null;
+  return `${n.toLocaleString("en-IN")} ${n === 1 ? "seat" : "seats"}`;
+}
+
 /** The fee lines a course shows, each exactly as published (no yearly or total fee is worked out) */
 export function feeLines(k: CourseView): { amount: string; label: string }[] {
   const out: { amount: string; label: string }[] = [];

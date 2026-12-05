@@ -552,6 +552,14 @@
   font-size: 13px;
 }
 
+/* "60 seats" under the course's level and mode: a fact, so in ink, a little bolder than the line above */
+.ctab small.seats {
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .ctab td:nth-child(3) {
   min-width: 140px;
 }
@@ -961,7 +969,7 @@
     min-width: 0 !important;
     padding: 4px 0;
     border: 0;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere; /* long words like "Chemistry/Biology/Biotechnology" wrap instead of overflowing */
     text-align: right;
   }
 
