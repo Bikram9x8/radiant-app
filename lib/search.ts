@@ -12,6 +12,10 @@ export type CollegeHit = {
   place: string;
   /** Verified courses whose name matches, shown under the college */
   courses: string[];
+  /** Monogram letters for the badge (lib/colleges/card.ts) */
+  monogram: string;
+  /** Chips from verified facts only (type, NAAC, NIRF, number of verified courses) */
+  chips: string[];
 };
 export type ExamHit = { slug: string; name: string; colleges: number };
 export type UpdateHit = Pick<UpdateView, "slug" | "title" | "organisation" | "type" | "deadline">;
@@ -39,6 +43,7 @@ export async function searchSite(q: string): Promise<SearchGroups> {
     const { verifiedColleges } = await import("@/lib/colleges/data");
     const { collegesForExam, examsInUse } = await import("@/lib/colleges/exams");
     const { place } = await import("@/lib/colleges/format");
+    const { collegeChips, monogram } = await import("@/lib/colleges/card");
     const list = await verifiedColleges();
 
     // A college matches on its name, short name, city or state; a course on its name together with
@@ -50,7 +55,7 @@ export async function searchSite(q: string): Promise<SearchGroups> {
         const courses = c.courses
           .filter((k) => hasAll(`${k.name} ${c.name}`, ws) && hasAny(k.name, ws))
           .map((k) => k.name);
-        return { hit: hasAll(own, ws) || courses.length > 0, value: { slug: c.slug, name: c.name, place: place(c), courses } };
+        return { hit: hasAll(own, ws) || courses.length > 0, value: { slug: c.slug, name: c.name, place: place(c), courses, monogram: monogram(c), chips: collegeChips(c) } };
       })
       .filter((x) => x.hit)
       .map((x) => x.value);
