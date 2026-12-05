@@ -137,7 +137,9 @@ function readLists(ws: Sheet | null) {
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const BLOCKED_HOSTS = ["shiksha.com", "collegedunia.com", "careers360.com", "youtube.com", "youtu.be", "getmyuni.com",
   "collegedekho.com", "indiatoday.in", "jagranjosh.com", "wikipedia.org", "blogspot.com", "medium.com", "quora.com"];
-const TODAY = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+// Today's date in India (Asia/Kolkata), as midnight UTC like every parsed sheet date. Using the UTC date made a
+// date checked "today" in India count as "in the future" between 00:00 and 05:30 IST.
+const TODAY = new Date(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()) + "T00:00:00Z");
 const MIN_CHECKED = new Date("2024-01-01T00:00:00Z");
 
 function pUrl(row: Row, h: string, where: string): string | null {
