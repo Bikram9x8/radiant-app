@@ -10,7 +10,7 @@ import type { Division } from "@prisma/client";
 import { SHOW_COLLEGES, SHOW_SCHOOL } from "@/lib/features";
 import { notSchoolWhere } from "@/lib/school-posts";
 import { searchSite, type SearchGroups } from "@/lib/search";
-import { deadlineLabel } from "@/lib/updates/format";
+import { CollegeCard, ExamCard, TypeIcon, UpdateCard } from "@/components/search/ResultCards";
 
 export const dynamic = "force-dynamic";
 
@@ -67,10 +67,23 @@ const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v ?? "");
 
 // One group of results: heading with its count (empty groups are not shown). Styles: search.module.css,
 // so new styles never change the site-wide stylesheet.
-function Group({ id, title, count, children }: { id: string; title: string; count: number; children: React.ReactNode }) {
+function Group({
+  id,
+  title,
+  count,
+  icon,
+  children,
+}: {
+  id: string;
+  title: string;
+  count: number;
+  icon: "college" | "exam" | "update" | "post";
+  children: React.ReactNode;
+}) {
   return (
     <section aria-labelledby={id} className={g.group}>
       <h2 id={id} className={`${s.display} ${g.groupTitle}`}>
+        <TypeIcon type={icon} size="head" />
         {title}
         <span className={g.groupCount}>{count}</span>
       </h2>
@@ -80,52 +93,37 @@ function Group({ id, title, count, children }: { id: string; title: string; coun
 }
 
 // Colleges (with matching courses), exams with a page, and open Latest updates
-function SiteGroups({ groups }: { groups: SearchGroups }) {
+function SiteGroups({ groups, q }: { groups: SearchGroups; q: string }) {
   return (
     <>
       {groups.colleges.length > 0 && (
-        <Group id="r-colleges" title="Colleges" count={groups.colleges.length}>
+        <Group id="r-colleges" title="Colleges" count={groups.colleges.length} icon="college">
           <ul className={g.rows}>
             {groups.colleges.map((c) => (
               <li key={c.slug}>
-                <Link href={`/colleges/${c.slug}`} className={g.row}>
-                  <span className={g.name}>{c.name}</span>
-                  {c.place && <span className={g.sub}>{c.place}</span>}
-                  {c.courses.length > 0 && <span className={g.courses}>Courses: {c.courses.join(" · ")}</span>}
-                </Link>
+                <CollegeCard c={c} q={q} />
               </li>
             ))}
           </ul>
         </Group>
       )}
       {groups.exams.length > 0 && (
-        <Group id="r-exams" title="Exams" count={groups.exams.length}>
+        <Group id="r-exams" title="Exams" count={groups.exams.length} icon="exam">
           <ul className={g.rows}>
             {groups.exams.map((e) => (
               <li key={e.slug}>
-                <Link href={`/colleges/exam/${e.slug}`} className={g.row}>
-                  <span className={g.name}>{e.name}</span>
-                  <span className={g.sub}>
-                    {e.colleges} checked {e.colleges === 1 ? "college accepts" : "colleges accept"} it
-                  </span>
-                </Link>
+                <ExamCard e={e} q={q} />
               </li>
             ))}
           </ul>
         </Group>
       )}
       {groups.updates.length > 0 && (
-        <Group id="r-updates" title="Latest updates" count={groups.updates.length}>
+        <Group id="r-updates" title="Latest updates" count={groups.updates.length} icon="update">
           <ul className={g.rows}>
             {groups.updates.map((u) => (
               <li key={u.slug}>
-                <Link href={`/updates?type=${encodeURIComponent(u.type)}`} className={g.row}>
-                  <span className={g.kicker}>
-                    {u.type} · {deadlineLabel(u.deadline)}
-                  </span>
-                  <span className={g.name}>{u.title}</span>
-                  <span className={g.sub}>{u.organisation}</span>
-                </Link>
+                <UpdateCard u={u} q={q} />
               </li>
             ))}
           </ul>
@@ -240,7 +238,7 @@ export default async function SearchPage({
             : `${total} result${total === 1 ? "" : "s"}`}
         </p>
 
-        {siteCount > 0 && <SiteGroups groups={groups} />}
+        {siteCount > 0 && <SiteGroups groups={groups} q={q} />}
 
         {total === 0 ? (
           <div className="rounded-[18px] border border-(--line) bg-white p-8 text-center">
@@ -274,7 +272,7 @@ export default async function SearchPage({
             </p>
           </div>
         ) : posts.length === 0 ? null : q && !division ? (
-          <Group id="r-posts" title="Tests & posts" count={posts.length}>
+          <Group id="r-posts" title="Tests & posts" count={posts.length} icon="post">
             <div className="grid gap-5 sm:grid-cols-2">
               {posts.map((p) => (
                 <PostCard key={p.id} post={p} now={now} />

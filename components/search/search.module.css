@@ -8,6 +8,7 @@
 .groupTitle {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0 0 12px;
   font-size: 24px;
@@ -35,25 +36,172 @@
   }
 }
 
+/* A result card: badge | text | arrow. The whole card is the link. */
 .row {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
   height: 100%;
   min-height: 64px;
-  padding: 16px 20px;
+  padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: #ffffff;
   color: var(--hp-ink);
   text-decoration: none;
   box-shadow: 0 1px 2px rgb(15 46 51 / 0.04), 0 18px 40px -30px rgb(15 46 51 / 0.35);
+  transition:
+    translate 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--hp-butter);
+    translate: 0 -3px;
+    border-color: var(--teal);
+    box-shadow: 0 1px 2px rgb(15 46 51 / 0.04), 0 22px 44px -26px rgb(15 46 51 / 0.45);
+  }
+
+  .row:hover .arrow {
+    translate: 3px 0;
+    color: var(--teal);
+  }
+}
+
+.row:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-color: var(--teal);
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--hp-muted);
+  transition:
+    translate 180ms ease,
+    color 180ms ease;
+}
+
+/* College monogram badge, in our colours (lib/colleges/card.ts); never a college's real logo */
+.badge {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  font-family: var(--font-big-shoulders), var(--font-figtree), sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.badge[data-len="3"] {
+  font-size: 20px;
+}
+
+.badge[data-len="4"] {
+  font-size: 17px;
+}
+
+.badge[data-len="5"] {
+  font-size: 14px;
+}
+
+/* Icon badges for the other result types, and the small one beside each group heading */
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+
+.iconHead {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  align-self: center;
+}
+
+.icon_college {
+  background: #d5f5ef;
+  color: #0b5c55;
+}
+
+.icon_exam {
+  background: #fff1c9;
+  color: #7a4b00;
+}
+
+.icon_update {
+  background: #ffe6dd;
+  color: #8a2e12;
+}
+
+.icon_post {
+  background: #e6ecf5;
+  color: #0f2e33;
+}
+
+/* Verified facts as small chips (type, NAAC, NIRF, number of courses) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.chip {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f6f8fb;
+  color: var(--hp-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Search words in a name, in teal (5.5:1 on white) */
+.hit {
+  background: none;
+  color: var(--teal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .arrow {
+    transition: none;
+  }
+
+  .row:hover,
+  .row:hover .arrow {
+    translate: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .row {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .badge {
+    width: 46px;
+    height: 46px;
+    font-size: 20px;
   }
 }
 
@@ -71,6 +219,7 @@
 }
 
 .courses {
+  margin-top: 4px;
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
