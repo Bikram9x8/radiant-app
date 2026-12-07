@@ -1,0 +1,250 @@
+/* The B.Sc. Nursing page (/colleges/course/bsc-nursing). Used only by that page and its list, so nothing here
+   changes another page. It sits inside colleges.module.css's .page (fonts, --disp, paper background) and
+   reuses the /search college cards (search.module.css), which read the School page's --hp-* names. */
+
+.root {
+  --hp-ink: var(--ink);
+  --hp-muted: var(--muted);
+
+  padding-bottom: 64px;
+}
+
+/* ---------- Key facts ---------- */
+.facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.fact:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+@media (min-width: 760px) {
+  .fact {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+.fact dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.big {
+  font: 800 30px / 1 var(--disp);
+  text-transform: uppercase;
+}
+
+.src {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.src a,
+.routes a {
+  color: var(--teal-dark);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.routes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routes > li {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.routes b {
+  display: block;
+  font-size: 16px;
+}
+
+.routeColleges {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ---------- Filters and list ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin: 0 0 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font: 600 16px var(--font-figtree), system-ui, sans-serif;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--teal);
+}
+
+.reset {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 15px var(--font-figtree), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.count {
+  margin: 0 0 12px;
+  font: 800 24px / 1 var(--disp);
+  text-transform: uppercase;
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------- FAQ ---------- */
+.faq {
+  display: grid;
+  gap: 10px;
+}
+
+.faq details {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.faq summary {
+  min-height: 44px;
+  padding: 14px 16px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.faq summary:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.faq p {
+  margin: 0;
+  padding: 0 16px 16px;
+  line-height: 1.6;
+}
+
+/* ---------- Call to action ---------- */
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.cta h2 {
+  margin: 0;
+  font: 800 clamp(26px, 3vw, 36px) / 1 var(--disp);
+  text-transform: uppercase;
+}
+
+.cta p {
+  margin: 6px 0 0;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.ctaAct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.section {
+  margin-top: 28px;
+}
+
+/* "See all B.Sc. Nursing colleges" under a college's courses */
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--teal-dark);
+  font-weight: 800;
+  text-underline-offset: 3px;
+}

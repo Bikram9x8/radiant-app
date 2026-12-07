@@ -8,6 +8,7 @@ import type { CollegeView } from "@/lib/colleges/types";
 import { feeLines, place } from "@/lib/colleges/format";
 import { courseGroups } from "@/lib/colleges/courses";
 import { examSlug, examsInUse } from "@/lib/colleges/exams";
+import { NURSING_COURSE_ID, NURSING_PATH } from "@/lib/colleges/nursing";
 
 // The hero's college finder while SHOW_COLLEGES is on (app/page.tsx loads it only then; with the switch
 // off the hero keeps the sample AdmissionPass). Same ticket design, real data: VERIFIED colleges and
@@ -166,6 +167,16 @@ export default function CollegeFinderPass({ colleges }: { colleges: CollegeView[
           <Link href={href} className={`${s.btn} ${s.dark} ${s.findBtn}`}>
             Show {count} {count === 1 ? "college" : "colleges"}
           </Link>
+          {/* B.Sc. Nursing picked: also the page with its eligibility, admission routes and every college.
+              Inline style: landing.module.css stays unchanged, so the homepage is identical otherwise. */}
+          {course === NURSING_COURSE_ID && (
+            <Link
+              href={NURSING_PATH}
+              style={{ display: "inline-flex", alignItems: "center", minHeight: 44, marginTop: 6, fontWeight: 800, color: "var(--teal-dark)", textUnderlineOffset: 3 }}
+            >
+              B.Sc. Nursing guide: eligibility, admission and all colleges →
+            </Link>
+          )}
           {/* Screen readers hear the final number once, not every step of the count */}
           <p className="sr-only" aria-live="polite">
             {target} {target === 1 ? "college matches" : "colleges match"}.

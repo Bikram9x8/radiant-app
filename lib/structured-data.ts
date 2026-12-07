@@ -71,6 +71,15 @@ export function itemList(name: string, items: { name: string; url: string }[]): 
   };
 }
 
+/** FAQPage: only questions and answers the page itself shows, word for word */
+export function faqPage(path: string, items: { q: string; a: string }[]): JsonLdNode {
+  return {
+    "@type": "FAQPage",
+    "@id": `${absoluteUrl(path)}#faq`,
+    mainEntity: items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
+  };
+}
+
 /** The page itself (WebPage / CollectionPage), linked to the website */
 export function webPage(type: "WebPage" | "CollectionPage", path: string, name: string, description: string, extra: JsonLdNode = {}): JsonLdNode {
   const url = absoluteUrl(path);
