@@ -22,7 +22,9 @@ import {
 import JsonLd from "@/components/JsonLd";
 import SourceList from "@/components/colleges/SourceList";
 import ExamNames from "@/components/colleges/ExamNames";
+import { hasNursing, NURSING_PATH } from "@/lib/colleges/nursing";
 import s from "@/components/colleges/colleges.module.css";
+import n from "@/components/colleges/nursing.module.css";
 
 // Read from the database on each request; only VERIFIED colleges have a page, every other slug is a 404
 export const dynamic = "force-dynamic";
@@ -299,6 +301,12 @@ export default async function CollegePage({ params }: Props) {
                   Fees are shown exactly as the college publishes them, for the year shown. Hostel is charged
                   separately. Check the official fee page for what is included before you pay.
                 </p>
+              )}
+              {/* A college with a nursing course links to the page that lists them all */}
+              {hasNursing(c) && (
+                <Link className={n.seeAll} href={NURSING_PATH}>
+                  See all B.Sc. Nursing colleges →
+                </Link>
               )}
               <SourceList
                 college={c}

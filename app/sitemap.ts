@@ -50,10 +50,14 @@ async function collegeEntries(page: (path: string, lastModified?: string) => Ent
   const { verifiedColleges } = await import("@/lib/colleges/data");
   const { collegesForExam, examPath, examsInUse } = await import("@/lib/colleges/exams");
   const { lastChecked } = await import("@/lib/colleges/seo");
+  const { NURSING_PATH, nursingFacts, nursingRows } = await import("@/lib/colleges/nursing");
   const list = await verifiedColleges();
   const all = latest(list.map(lastChecked));
+  // The B.Sc. Nursing page, while a verified college has a nursing course (it is a 404 otherwise)
+  const nursing = nursingRows(list);
   return [
     page("/colleges", all),
+    ...(nursing.length ? [page(NURSING_PATH, latest([nursingFacts(nursing).checked]))] : []),
     // The Exams hub is built from the colleges' entrance exams, so it is listed with them
     page("/exams", all),
     ...list.map((c) => page(`/colleges/${c.slug}`, latest([lastChecked(c)]))),
