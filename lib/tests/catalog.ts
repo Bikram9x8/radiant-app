@@ -5,6 +5,8 @@ import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 import { SHOW_PERSONALITY, SHOW_STREAM_SELECTOR, SHOW_STUDY_HABITS } from "./switches";
 import { PERSONALITY_PATH } from "./personality/content";
 import { STUDY_PATH } from "./study-habits/content";
+
+const APTITUDE_PATH = "/tests/aptitude";
 import { QUESTION_COUNT, STREAM_PATH } from "./stream-selector/content";
 
 export type HubTest = {
@@ -20,7 +22,8 @@ export type HubTest = {
   color: string;
 };
 
-export function hubTests(): HubTest[] {
+/** `aptitudeLive`: the aptitude switch is on AND at least one aptitude set is published (lib/tests/aptitude.ts) */
+export function hubTests({ aptitudeLive = false }: { aptitudeLive?: boolean } = {}): HubTest[] {
   return [
     {
       slug: "career-test",
@@ -64,7 +67,7 @@ export function hubTests(): HubTest[] {
       about: "Practice sets in numbers, logic, words and shapes, with a worked solution for every question.",
       who: "Class 9 and above",
       size: "4 sets of 10 questions · 10 minutes each",
-      href: null,
+      href: aptitudeLive ? APTITUDE_PATH : null,
       color: "#B8461A",
     },
   ];

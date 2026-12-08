@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMeta, absoluteUrl } from "@/lib/site";
 import { hubTests } from "@/lib/tests/catalog";
+import { publishedAptitudeTests } from "@/lib/tests/aptitude";
 import { breadcrumbList, itemList, orgRef, webPage, type Crumb } from "@/lib/structured-data";
 import JsonLd from "@/components/JsonLd";
 import s from "@/components/career-test/career.module.css";
@@ -25,8 +26,13 @@ const CRUMBS: Crumb[] = [
 // cards link to a test and which say "Coming soon". Single practice tests stay at /tests/<id> (static folders such
 // as /tests/stream-selector win over that dynamic route), and the list of practice tests stays at /opportunities.
 // No ads on this page or on any test page.
-export default function TestsHub() {
-  const tests = hubTests();
+// Re-checked every 5 minutes, so an aptitude set published in Admin shows up without a deploy
+export const revalidate = 300;
+
+export default async function TestsHub() {
+  // The aptitude card links only while its switch is on and at least one set is published (no read while off)
+  const aptitude = await publishedAptitudeTests().catch(() => []);
+  const tests = hubTests({ aptitudeLive: aptitude.length > 0 });
   const live = tests.filter((x) => x.href);
   return (
     <div className={`${s.page} flex-1`}>
