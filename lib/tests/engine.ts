@@ -8,8 +8,9 @@
 export type Scale = readonly string[];
 
 export type Screen =
-  /** One statement rated on a scale (keys 1–n) */
-  | { kind: "scale"; id: string; part: number; text: string; scale: Scale }
+  /** One statement rated on a scale (keys 1–n). `display` = the words shown when they differ from the stored item
+   *  text (the personality test shows "I am …" for IPIP's "Am …"); `hint` = a "What does this mean?" note. */
+  | { kind: "scale"; id: string; part: number; text: string; scale: Scale; display?: string; hint?: string }
   /** One question with a few answers, not rated (keys 1–n) */
   | { kind: "choice"; id: string; part: number; text: string; options: readonly string[] }
   /** Number boxes on one screen; each may be left blank (stored as BLANK) */

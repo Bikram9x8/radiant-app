@@ -159,12 +159,15 @@ export default function StudentDashboard({
   fullName,
   applications,
   careerTest,
+  myTests,
   finder,
 }: {
   fullName?: string | null;
   applications: RecentApplication[];
   /** "My career test" card (only while the career test is switched on) */
   careerTest?: ReactNode;
+  /** "My tests": the student's own saved test results (only while saving is on) */
+  myTests?: ReactNode;
   /** The homepage's college finder (while Colleges is live); without it, the homepage's sample pass */
   finder?: ReactNode;
 }) {
@@ -307,6 +310,7 @@ export default function StudentDashboard({
       </section>
 
       {careerTest}
+      {myTests}
       <div className={d.end} aria-hidden="true" />
       <RevealOnScroll />
     </div>

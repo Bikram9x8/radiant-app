@@ -35,6 +35,7 @@ export default function StreamResult({
   showCareerTest,
   saveEnabled = false,
   saved = null,
+  preferSaved = false,
   retakeAfter = null,
   accountHasResult = null,
 }: {
@@ -46,6 +47,8 @@ export default function StreamResult({
   saveEnabled?: boolean;
   /** The student's latest saved result, shown when this device has none */
   saved?: SavedStream | null;
+  /** Show the saved result even when this device has one (opened from the dashboard) */
+  preferSaved?: boolean;
   /** While a saved result is less than 30 days old: when a new one can be saved */
   retakeAfter?: string | null;
   /** Whether the account holds a saved result (null = unknown) */
@@ -58,13 +61,14 @@ export default function StreamResult({
   const local = progress && progress.finishedAt ? progress : null;
   const data = useMemo<{ answers: Answers; level: string | null; from: "sample" | "device" | "saved" } | null>(() => {
     if (sample) return { answers: sampleAnswers(), level: "10", from: "sample" };
+    if (preferSaved && saved && !deleted) return { answers: saved.answers, level: saved.level, from: "saved" };
     if (local) return { answers: local.answers, level: local.level, from: "device" };
     if (saved && !deleted) return { answers: saved.answers, level: saved.level, from: "saved" };
     return null;
-  }, [sample, local, saved, deleted]);
+  }, [sample, preferSaved, local, saved, deleted]);
   const r = useMemo(() => (data ? scoreStream(data.answers) : null), [data]);
 
-  if (!sample && progress === undefined) return <div className={s.wrap} style={{ minHeight: "60vh" }} aria-busy="true" />;
+  if (!sample && !(preferSaved && saved) && progress === undefined) return <div className={s.wrap} style={{ minHeight: "60vh" }} aria-busy="true" />;
 
   if (!r || !data) {
     const inProgress = progress && !progress.finishedAt;
@@ -211,7 +215,7 @@ export default function StreamResult({
 
       {/* Saving to the account: only a test just finished on this device, and only while saving is on */}
       <div className={t.noPrint}>
-        {saveEnabled && !sample && local && <SaveBox def={STREAM_DEF} progress={local} accountHasResult={accountHasResult} />}
+        {saveEnabled && !sample && local && data.from === "device" && <SaveBox def={STREAM_DEF} progress={local} accountHasResult={accountHasResult} />}
         {saveEnabled && !sample && accountHasResult && !deleted && (
           <p className={s.status}>
             Only you can see your saved result.{" "}

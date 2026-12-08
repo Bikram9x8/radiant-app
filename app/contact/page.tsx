@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/site";
 import { Suspense } from "react";
 import ContactReason from "@/components/career-test/ContactReason";
 import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
-import { SHOW_STREAM_SELECTOR } from "@/lib/tests/switches";
+import { SHOW_PERSONALITY, SHOW_STREAM_SELECTOR, SHOW_STUDY_HABITS } from "@/lib/tests/switches";
 
 export const metadata: Metadata = pageMeta({
   path: "/contact",
@@ -21,9 +21,9 @@ export default function ContactPage() {
         <p className="text-muted mb-8">
           Have a question or need help? Reach out to us anytime.
         </p>
-        {/* "?reason=career-test" / "?reason=stream-selector" from a test result shows the reason (only while a test
+        {/* "?reason=career-test" / "stream-selector" / "personality" / "study-habits" from a test result shows the reason (only while a test
             is switched on) */}
-        {(SHOW_CAREER_TEST || SHOW_STREAM_SELECTOR) && (
+        {(SHOW_CAREER_TEST || SHOW_STREAM_SELECTOR || SHOW_PERSONALITY || SHOW_STUDY_HABITS) && (
           <Suspense fallback={null}>
             <ContactReason />
           </Suspense>

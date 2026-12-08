@@ -2,7 +2,9 @@
 // otherwise its card says "Coming soon" with no link (never a dead link).
 // Server only for `live` (it reads the switches when the page renders).
 import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
-import { SHOW_STREAM_SELECTOR } from "./switches";
+import { SHOW_PERSONALITY, SHOW_STREAM_SELECTOR, SHOW_STUDY_HABITS } from "./switches";
+import { PERSONALITY_PATH } from "./personality/content";
+import { STUDY_PATH } from "./study-habits/content";
 import { QUESTION_COUNT, STREAM_PATH } from "./stream-selector/content";
 
 export type HubTest = {
@@ -44,7 +46,7 @@ export function hubTests(): HubTest[] {
       about: "Five sides of your personality, from public-domain IPIP questions, and how they can help you choose.",
       who: "Class 9 and above",
       size: "50 statements · about 8–10 minutes",
-      href: null,
+      href: SHOW_PERSONALITY ? PERSONALITY_PATH : null,
       color: "#9D3A6E",
     },
     {
@@ -53,7 +55,7 @@ export function hubTests(): HubTest[] {
       about: "How you study, and how to study smarter: planning, focus, revision, exams and staying calm.",
       who: "Class 8 and above",
       size: "36 statements · about 7 minutes",
-      href: null,
+      href: SHOW_STUDY_HABITS ? STUDY_PATH : null,
       color: "#B45309",
     },
     {

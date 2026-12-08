@@ -8,6 +8,7 @@ import FadeIn from "@/components/FadeIn";
 import StudentDashboard from "./StudentDashboard";
 import CareerTestCard from "@/components/career-test/DashboardCard";
 import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
+import MyTestsCard, { myTestsOn } from "@/components/tests/MyTestsCard";
 
 function StatCard({
   label,
@@ -91,6 +92,7 @@ if (user.role === "STUDENT") {
         fullName={studentProfile?.fullName}
         applications={studentProfile?.applications ?? []}
         careerTest={SHOW_CAREER_TEST ? <CareerTestCard userId={user.id} /> : undefined}
+        myTests={myTestsOn() ? <MyTestsCard userId={user.id} /> : undefined}
         finder={CollegeFinderPass && colleges ? <CollegeFinderPass colleges={colleges} /> : undefined}
       />
     );

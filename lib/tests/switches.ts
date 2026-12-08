@@ -6,6 +6,11 @@
 // on (middleware.ts).
 export const SHOW_STREAM_SELECTOR = process.env.NEXT_PUBLIC_SHOW_STREAM_SELECTOR === "true";
 
+// The personality test (/tests/personality) and the study habits test (/tests/study-habits). Same rules as the
+// stream selector: OFF unless explicitly "true"; while off, their routes return 404 and the hub says "Coming soon".
+export const SHOW_PERSONALITY = process.env.NEXT_PUBLIC_SHOW_PERSONALITY === "true";
+export const SHOW_STUDY_HABITS = process.env.NEXT_PUBLIC_SHOW_STUDY_HABITS === "true";
+
 // Saving results of the /tests tests to the database (TestAttempt, ParentConsent). Server only, OFF unless
 // explicitly "true". Keep it off until the add_test_attempts migration has been applied: with it off, results are
 // shown but never saved, and nothing reads or writes those tables.

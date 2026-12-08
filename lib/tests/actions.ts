@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { validAnswers } from "./engine";
 import { SAVABLE } from "./registry";
 import { consentOnFile, nextTestSaveAllowed, testsSavingOn } from "./server";
+import { savingOn as careerSavingOn } from "@/lib/career-test/server";
 
 export type TestSaveInput = {
   test: unknown;
@@ -87,5 +88,25 @@ export async function deleteMyTestResults(test: string): Promise<void> {
   const userId = session?.user?.id;
   if (!userId) return;
   await prisma.testAttempt.deleteMany({ where: { userId, testSlug: test } });
+  revalidatePath("/dashboard");
+}
+
+/** "Delete" on the dashboard: removes ONE saved result, and only if it belongs to the logged-in student */
+export async function deleteMyTestAttempt(id: string): Promise<void> {
+  if (!testsSavingOn() || typeof id !== "string" || !id) return;
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+  if (!userId) return;
+  await prisma.testAttempt.deleteMany({ where: { id, userId } });
+  revalidatePath("/dashboard");
+}
+
+/** The same for a saved career test result (only while the career test saves results) */
+export async function deleteMyCareerAttempt(id: string): Promise<void> {
+  if (!careerSavingOn() || typeof id !== "string" || !id) return;
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+  if (!userId) return;
+  await prisma.careerTestAttempt.deleteMany({ where: { id, userId } });
   revalidatePath("/dashboard");
 }

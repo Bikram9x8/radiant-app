@@ -19,6 +19,7 @@ import {
   writeProgress,
 } from "@/lib/tests/progress";
 import s from "@/components/career-test/career.module.css";
+import t from "./tests.module.css";
 
 // Ages offered on the intro (11–24, then 25 for "25 or older"), as in the career test. Age only decides whether a
 // parent has to agree before a result is saved; it changes nothing in the questions or the result.
@@ -195,20 +196,8 @@ export default function StreamIntro() {
           </div>
         </div>
 
-        {/* The four streams (decorative summary; hidden on phones like the career test's orb) */}
-        <ul
-          className={s.orb}
-          aria-hidden="true"
-          style={{
-            listStyle: "none",
-            margin: 0,
-            padding: 0,
-            height: "auto",
-            display: "grid",
-            gap: 12,
-            alignContent: "center",
-          }}
-        >
+        {/* The four streams (decorative summary; hidden on phones, like the career test's orb) */}
+        <ul className={t.introAside} aria-hidden="true" style={{ gap: 12 }}>
           {STREAM_ORDER.map((k) => (
             <li
               key={k}
