@@ -1,6 +1,7 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
+import { SHOW_STREAM_SELECTOR } from "@/lib/tests/switches";
 
 export default withAuth(
   function middleware(req) {
@@ -39,6 +40,8 @@ export default withAuth(
       authorized: ({ token, req }) => {
         const path = req.nextUrl.pathname;
         if (path === "/career-test" || path.startsWith("/career-test/")) return !SHOW_CAREER_TEST || !!token;
+        // The stream selector, the same way (the /tests hub itself is public and not matched)
+        if (path === "/tests/stream-selector" || path.startsWith("/tests/stream-selector/")) return !SHOW_STREAM_SELECTOR || !!token;
         return !!token;
       },
     },
@@ -57,5 +60,7 @@ export const config = {
     "/my-applications/:path*",
     "/career-test",
     "/career-test/:path*",
+    "/tests/stream-selector",
+    "/tests/stream-selector/:path*",
   ],
 };

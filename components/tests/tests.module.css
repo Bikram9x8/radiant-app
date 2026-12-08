@@ -1,0 +1,235 @@
+/* The /tests hub and the shared test pages (on top of components/career-test/career.module.css) */
+
+/* ---------- Hub ---------- */
+.hubHead {
+  padding-block: 48px 8px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 6px solid var(--accent, var(--teal));
+}
+
+.test h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meta li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tint-mint);
+  color: var(--teal-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cardFoot {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px dashed var(--btn-line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.cardSoon {
+  background: #fbfaf7;
+}
+
+.practice {
+  margin: 40px 0 64px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.practice h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ---------- Number boxes (stream selector marks) ---------- */
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0 0 8px;
+}
+
+.numbers label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.numbers input {
+  width: 160px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--btn-line);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+}
+
+.numbers input:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.help {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+/* ---------- Stream selector result ---------- */
+.streams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stream {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 6px solid var(--accent, var(--teal));
+}
+
+.rank {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stream h3 {
+  margin: 0;
+}
+
+.subjects {
+  font-size: 14px;
+}
+
+.fit {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 4px 0 0;
+}
+
+.fit b {
+  font: 800 40px / 1 var(--disp);
+}
+
+.fit span {
+  font-weight: 800;
+}
+
+.fitTrack {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.fitFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, var(--teal));
+}
+
+.note {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--coral);
+  border-radius: 8px;
+  background: #fff6f2;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.opens {
+  margin: 0;
+  padding: 0 0 0 18px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.opens a {
+  color: var(--teal-dark);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.opensTitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.echo {
+  margin: 28px 0 0;
+  max-width: 760px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.spread {
+  margin: 20px 0 0;
+  max-width: 760px;
+}
+
+/* Printing (Download as PDF): only the result, no site menu, footer or buttons */
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+
+  .stream {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

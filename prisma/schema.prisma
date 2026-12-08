@@ -90,6 +90,8 @@ model User {
   notifications   Notification[]
   adminLogsMade   AdminLog[]      @relation("AdminActor")
   careerTestAttempts CareerTestAttempt[]
+  testAttempts       TestAttempt[]
+  parentConsent      ParentConsent?
 
   @@index([role])
   @@index([status])
@@ -570,4 +572,37 @@ model CareerTestAttempt {
   createdAt      DateTime  @default(now())
 
   @@index([userId])
+}
+
+// ================= TESTS (/tests) =================
+// Saved results of the tests on the /tests hub (the stream selector first; later personality and study habits).
+// The career test keeps its own CareerTestAttempt table. Same rules: only the student's own results, scores
+// worked out on the server, a parent's consent first when under 18, one saved result per test per 30 days,
+// "Delete my result".
+
+model TestAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  testSlug  String   // "stream-selector" (later "personality", "study-habits")
+  version   Int      // item-set version, so old answers keep their meaning
+  level     String?  // e.g. "10" for Class 10
+  age       Int?     // as given on the test's intro page
+  answers   Json     // { itemId: value }, checked on the server
+  scores    Json     // worked out on the server from the answers
+  consentAt DateTime // when the result was saved with consent (the student's, or a parent's when under 18)
+  createdAt DateTime @default(now())
+
+  @@index([userId, testSlug, createdAt])
+}
+
+// A parent's consent, asked once per student and reused by every test on /tests (and later by bookings).
+// One row per student; a new consent replaces the old one.
+model ParentConsent {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentPhone String   // the consenting parent's mobile (10 digits)
+  source      String   // where it was given: "stream-selector", or "career-test" when copied from a career test result
+  givenAt     DateTime @default(now())
 }

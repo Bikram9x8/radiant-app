@@ -3,10 +3,15 @@
 import { useSearchParams } from "next/navigation";
 
 // Known reasons a page can send people to /contact with (?reason=…); anything else shows nothing.
-// "career-test": the career test's "Book a free counselling call" button. Read in the browser, so
+// "career-test": the career test's "Book a free counselling call" button; "stream-selector": the stream
+// selector's "Talk to a counsellor" button. Read in the browser, so
 // /contact itself stays a static page. Inline styles on purpose: new Tailwind classes or a CSS file would
 // change the site-wide stylesheet even while the career test is switched off.
-const REASONS: Record<string, string> = { "career-test": "Career test counselling" };
+const REASONS: Record<string, string> = {
+  "career-test": "Career test counselling",
+  // The stream selector's "Talk to a counsellor" button (/tests/stream-selector/result)
+  "stream-selector": "Stream selector counselling",
+};
 
 export default function ContactReason() {
   const key = useSearchParams().get("reason");

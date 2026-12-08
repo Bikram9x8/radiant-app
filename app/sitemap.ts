@@ -103,6 +103,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return checkSitemap([
     page("/"),
     page("/opportunities"),
+    // The tests hub (public; the tests themselves need a login, so they are not listed)
+    page("/tests"),
     ...(SHOW_SCHOOL ? [page("/school")] : []),
     ...(SHOW_ABROAD
       ? [
