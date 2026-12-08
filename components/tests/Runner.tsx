@@ -138,8 +138,14 @@ export default function Runner({ def, basePath }: { def: TestDef; basePath: stri
       <div key={si} className={s.qcard}>
         <p className={s.prompt}>{screen.kind === "numbers" ? "Optional" : part.prompt}</p>
         <h2 id="tq" ref={heading} tabIndex={-1} className={s.qtext}>
-          {screen.text}
+          {screen.kind === "scale" && screen.display ? screen.display : screen.text}
         </h2>
+        {screen.kind === "scale" && screen.hint && (
+          <details className={t.hint}>
+            <summary>What does this mean?</summary>
+            <p>{screen.hint}</p>
+          </details>
+        )}
         <Answer screen={screen} p={p} onAnswer={(v) => commit(p, v)} onNumbers={(v) => commit(p, v, 0)} />
       </div>
 

@@ -162,29 +162,32 @@ export default function Intro() {
         </div>
       </section>
 
-      <ol className={`${s.wrap} ${s.steps}`}>
-        <li className={`${s.card} ${s.cardLift}`}>
-          <div className={s.stepNo} style={{ color: "var(--teal)" }}>
-            01
-          </div>
-          <h3>Your interests</h3>
-          <p>30 activities, written for your class group. Say how much you&rsquo;d like each one. There are no right or wrong answers.</p>
-        </li>
-        <li className={`${s.card} ${s.cardLift}`}>
-          <div className={s.stepNo} style={{ color: "var(--teal-dark)" }}>
-            02
-          </div>
-          <h3>Your strengths</h3>
-          <p>20 short puzzles in numbers, logic, words and shapes.</p>
-        </li>
-        <li className={`${s.card} ${s.cardLift}`}>
-          <div className={s.stepNo} style={{ color: "var(--coral-text)" }}>
-            03
-          </div>
-          <h3>Your directions</h3>
-          <p>Streams, courses, exams and colleges that match you, plus a full report to download.</p>
-        </li>
-      </ol>
+      {/* The list sits inside .wrap (on the same element, .steps would reset .wrap's side margins and padding) */}
+      <div className={s.wrap}>
+        <ol className={s.steps}>
+          <li className={`${s.card} ${s.cardLift}`}>
+            <div className={s.stepNo} style={{ color: "var(--teal)" }}>
+              01
+            </div>
+            <h3>Your interests</h3>
+            <p>30 activities, written for your class group. Say how much you&rsquo;d like each one. There are no right or wrong answers.</p>
+          </li>
+          <li className={`${s.card} ${s.cardLift}`}>
+            <div className={s.stepNo} style={{ color: "var(--teal-dark)" }}>
+              02
+            </div>
+            <h3>Your strengths</h3>
+            <p>20 short puzzles in numbers, logic, words and shapes.</p>
+          </li>
+          <li className={`${s.card} ${s.cardLift}`}>
+            <div className={s.stepNo} style={{ color: "var(--coral-text)" }}>
+              03
+            </div>
+            <h3>Your directions</h3>
+            <p>Streams, courses, exams and colleges that match you, plus a full report to download.</p>
+          </li>
+        </ol>
+      </div>
     </>
   );
 }

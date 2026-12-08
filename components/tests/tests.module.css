@@ -81,6 +81,27 @@
   font-weight: 800;
 }
 
+/* ---------- "What does this mean?" under a question ---------- */
+.hint {
+  margin: -6px 0 18px;
+  color: var(--muted);
+}
+
+.hint summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teal-dark);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hint p {
+  margin: 4px 0 0;
+  max-width: 560px;
+  line-height: 1.6;
+}
+
 /* ---------- Number boxes (stream selector marks) ---------- */
 .numbers {
   display: flex;
@@ -223,12 +244,173 @@
 }
 
 /* Printing (Download as PDF): only the result, no site menu, footer or buttons */
+/* Personality and study habits results: one bar per factor / habit area */
+.bars {
+  display: grid;
+  gap: 14px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bar {
+  display: grid;
+  gap: 8px;
+  border-left: 6px solid var(--accent, var(--teal));
+}
+.barHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+.barHead h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.barHead h2 small {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.barScore {
+  margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.barScore b {
+  font-size: 22px;
+  color: var(--ink);
+}
+.barScore span {
+  margin-left: 8px;
+  font-weight: 700;
+  color: var(--accent, var(--teal));
+}
+.bar p {
+  margin: 0;
+}
+.tip {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-soft, #f4f7f6);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.tip b {
+  margin-right: 6px;
+}
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.prefs {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.prefs li {
+  display: grid;
+  grid-template-columns: 80px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.prefs li span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.safety {
+  margin: 22px 0 0;
+  padding: 16px 18px;
+  border: 1px solid #c9dcd8;
+  border-left: 6px solid var(--teal);
+  border-radius: 12px;
+  background: #f1f8f6;
+}
+.safety p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.headline {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.headline b {
+  font-size: 34px;
+  line-height: 1;
+}
+.credit {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Dashboard: "My tests" */
+.myTests {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.myTests li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.myTests li > div:first-child b {
+  display: block;
+}
+.myTests li > div:first-child span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.rowBtns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The decorative list on the right of a test intro (same place as the career test's orb); hidden on phones */
+.introAside {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 760px) {
+  .introAside {
+    display: none;
+  }
+}
+
 @media print {
   .noPrint {
     display: none !important;
   }
 
-  .stream {
+  .stream,
+  .bar {
     break-inside: avoid;
     box-shadow: none;
   }

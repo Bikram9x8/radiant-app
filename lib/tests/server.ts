@@ -59,3 +59,32 @@ export async function consentOnFile(userId: string): Promise<{ parentPhone: stri
   });
   return career?.parentPhone ? { parentPhone: career.parentPhone, fromCareerTest: true } : null;
 }
+
+/** One saved result of the student's OWN, by id (for "View" on the dashboard), or null */
+export async function myTestAttempt(userId: string, testSlug: string, id: string): Promise<SavedTest | null> {
+  if (!testsSavingOn() || !id) return null;
+  const a = await prisma.testAttempt.findFirst({
+    where: { id, userId, testSlug },
+    select: { level: true, answers: true, createdAt: true },
+  });
+  if (!a) return null;
+  return {
+    level: a.level,
+    answers: a.answers as Answers,
+    createdAt: a.createdAt.toISOString(),
+    retakeAfter: retakeAfter(a.createdAt).toISOString(),
+  };
+}
+
+export type MyAttempt = { id: string; testSlug: string; createdAt: string };
+
+/** Every saved result of the student, newest first (the dashboard's "My tests"); empty while saving is off */
+export async function myTestAttempts(userId: string): Promise<MyAttempt[]> {
+  if (!testsSavingOn()) return [];
+  const rows = await prisma.testAttempt.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, testSlug: true, createdAt: true },
+  });
+  return rows.map((r) => ({ id: r.id, testSlug: r.testSlug, createdAt: r.createdAt.toISOString() }));
+}
