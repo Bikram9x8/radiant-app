@@ -11,6 +11,12 @@ export const SHOW_STREAM_SELECTOR = process.env.NEXT_PUBLIC_SHOW_STREAM_SELECTOR
 export const SHOW_PERSONALITY = process.env.NEXT_PUBLIC_SHOW_PERSONALITY === "true";
 export const SHOW_STUDY_HABITS = process.env.NEXT_PUBLIC_SHOW_STUDY_HABITS === "true";
 
+// Aptitude practice (the hub card and /tests/aptitude, the list of the published aptitude sets). OFF unless
+// explicitly "true": while off, the card says "Coming soon" and /tests/aptitude returns 404. Even while on, only
+// PUBLISHED aptitude tests are listed; with none published the card still says "Coming soon". The tests themselves
+// are ordinary practice tests at /tests/<id> (published = public, like every practice test).
+export const SHOW_APTITUDE = process.env.NEXT_PUBLIC_SHOW_APTITUDE === "true";
+
 // Saving results of the /tests tests to the database (TestAttempt, ParentConsent). Server only, OFF unless
 // explicitly "true". Keep it off until the add_test_attempts migration has been applied: with it off, results are
 // shown but never saved, and nothing reads or writes those tables.

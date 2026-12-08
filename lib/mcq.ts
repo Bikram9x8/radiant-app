@@ -8,6 +8,7 @@ import type { McqOption, Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MCQ_COURSE_SLUGS, MCQ_OPTIONS, QUESTION_LIMITS, type McqChapter } from "@/lib/mcq-shared";
+import { attemptLayout, orderDependent, type QuestionLayout } from "@/lib/mcq-shuffle";
 
 export { MCQ_COURSE_SLUGS, MCQ_OPTIONS };
 export type { McqChapter };
@@ -176,6 +177,7 @@ const ANSWER_KEY_SELECT = {
   ...PUBLIC_QUESTION_SELECT,
   correctOption: true,
   explanation: true,
+  keepOptionOrder: true,
 } satisfies Prisma.McqQuestionSelect;
 
 type PublicQuestionRow = Prisma.McqQuestionGetPayload<{ select: typeof PUBLIC_QUESTION_SELECT }>;
@@ -227,6 +229,7 @@ export async function getTestWithAnswers(testId: string) {
       title: true,
       chapterId: true,
       timeLimitMin: true,
+      shuffleQuestions: true,
       questions: {
         where: { question: { isActive: true } },
         orderBy: { position: "asc" },
@@ -236,6 +239,37 @@ export async function getTestWithAnswers(testId: string) {
   });
   if (!test) return null;
   return { ...test, questions: test.questions.map((tq) => tq.question) };
+}
+
+// ================= SHUFFLE =================
+
+// Whether a question's options must stay in their order: marked keepOptionOrder, or an option such as
+// "None of these" / "All of the above" / "Both A and B" whose meaning depends on its place
+export function keepsOrder(q: { keepOptionOrder: boolean; optionA: string; optionB: string; optionC: string; optionD: string }): boolean {
+  return q.keepOptionOrder || orderDependent([q.optionA, q.optionB, q.optionC, q.optionD]);
+}
+
+// The layout of one attempt of a published test (question order and each question's option order), or null
+export async function getTestLayout(testId: string, seed: string | null): Promise<QuestionLayout[] | null> {
+  const test = await prisma.mcqTest.findFirst({
+    where: { id: testId, isPublished: true },
+    select: {
+      shuffleQuestions: true,
+      questions: {
+        where: { question: { isActive: true } },
+        orderBy: { position: "asc" },
+        select: {
+          question: { select: { id: true, keepOptionOrder: true, optionA: true, optionB: true, optionC: true, optionD: true } },
+        },
+      },
+    },
+  });
+  if (!test) return null;
+  return attemptLayout(
+    seed,
+    test.questions.map(({ question: q }) => ({ id: q.id, keep: keepsOrder(q) })),
+    test.shuffleQuestions,
+  );
 }
 
 // ================= STUDENTS =================
@@ -283,6 +317,8 @@ export async function saveAttempt(data: {
         questionId: r.questionId,
         selectedOption: r.selected,
         isCorrect: r.isCorrect,
+        optionOrder: r.optionOrder,
+        position: r.position,
       })),
     }),
   ]);
@@ -299,13 +335,19 @@ function tokenSignature(payload: string): string {
   return createHmac("sha256", secret).update(`mcq-start:${payload}`).digest("base64url");
 }
 
-export function signStartToken(testId: string, now: Date = new Date()): string {
-  const payload = Buffer.from(JSON.stringify({ t: testId, s: now.getTime() })).toString("base64url");
+// The token also carries the attempt's shuffle seed (r), so the order shown can be worked out again on submit
+export function signStartToken(testId: string, now: Date = new Date(), seed: string | null = null): string {
+  const payload = Buffer.from(JSON.stringify(seed ? { t: testId, s: now.getTime(), r: seed } : { t: testId, s: now.getTime() })).toString("base64url");
   return `${payload}.${tokenSignature(payload)}`;
 }
 
 // The start time if the token is genuine, for this test, not from the future and under 24h old; else null
 export function verifyStartToken(token: string, testId: string, now: Date = new Date()): Date | null {
+  return readStartToken(token, testId, now)?.startedAt ?? null;
+}
+
+// Start time and shuffle seed (null for tokens without one) of a genuine token; else null
+export function readStartToken(token: string, testId: string, now: Date = new Date()): { startedAt: Date; seed: string | null } | null {
   const parts = token.split(".");
   if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
   const [payload, signature] = parts;
@@ -321,12 +363,13 @@ export function verifyStartToken(token: string, testId: string, now: Date = new 
     return null;
   }
   if (typeof data !== "object" || data === null) return null;
-  const { t, s } = data as { t?: unknown; s?: unknown };
+  const { t, s, r } = data as { t?: unknown; s?: unknown; r?: unknown };
   if (t !== testId || typeof s !== "number" || !Number.isFinite(s)) return null;
+  if (r !== undefined && (typeof r !== "string" || !/^[A-Za-z0-9_-]{8,40}$/.test(r))) return null;
 
   const ageMs = now.getTime() - s;
   if (ageMs < -CLOCK_SKEW_MS || ageMs > START_TOKEN_MAX_AGE_SEC * 1000) return null;
-  return new Date(s);
+  return { startedAt: new Date(s), seed: typeof r === "string" ? r : null };
 }
 
 // ================= SCORING =================
@@ -336,26 +379,41 @@ export type QuestionResult = {
   selected: McqOption | null; // null = skipped
   correct: McqOption;
   isCorrect: boolean;
+  optionOrder: string | null; // original options in the order shown, e.g. "CADB"; null = A-B-C-D
+  position: number | null; // 1-based place in the order shown; null = the test's order
 };
 
 // Pure scoring: answers for questions not in the test are ignored, missing answers count as skipped.
 // Late = more than LATE_GRACE_SEC past the time limit; late attempts are still scored.
+// Scoring compares the ORIGINAL option letter picked with correctOption, so the order the options were shown in can
+// never change a score. `layout` (the order shown) is only recorded with each answer.
 export function scoreAttempt({
   questions,
   answers,
   startedAt,
   now,
   timeLimitMin,
+  layout = null,
 }: {
   questions: { id: string; correctOption: McqOption }[];
   answers: Record<string, McqOption | null>;
   startedAt: Date;
   now: Date;
   timeLimitMin: number | null;
+  layout?: QuestionLayout[] | null;
 }) {
+  const shown = new Map((layout ?? []).map((l, i) => [l.id, { order: l.options, position: i + 1 }]));
   const results: QuestionResult[] = questions.map((q) => {
     const selected = Object.hasOwn(answers, q.id) ? answers[q.id] : null;
-    return { questionId: q.id, selected, correct: q.correctOption, isCorrect: selected === q.correctOption };
+    const s = shown.get(q.id);
+    return {
+      questionId: q.id,
+      selected,
+      correct: q.correctOption,
+      isCorrect: selected === q.correctOption,
+      optionOrder: s && s.order !== "ABCD" ? s.order : null,
+      position: s ? s.position : null,
+    };
   });
   const timeTakenSec = Math.max(0, Math.round((now.getTime() - startedAt.getTime()) / 1000));
   return {
@@ -372,6 +430,8 @@ export type ReviewQuestion = PublicQuestion & {
   explanation: string | null;
   selected: McqOption | null;
   isCorrect: boolean;
+  /** Original options in the order they were shown, e.g. "CADB" */
+  optionOrder: string;
 };
 
 type Graded =
@@ -393,29 +453,43 @@ export async function gradeSubmission(testId: string, body: unknown, now: Date =
   if (!test) return { ok: false, status: 404, error: "This test is no longer available." };
   if (test.questions.length === 0) return { ok: false, status: 409, error: "This test has no questions right now." };
 
-  const startedAt = verifyStartToken(parsed.data.token, testId, now);
-  if (!startedAt) {
+  const started = readStartToken(parsed.data.token, testId, now);
+  if (!started) {
     return { ok: false, status: 400, error: "This test session has expired. Please start the test again." };
   }
+  const { startedAt, seed } = started;
 
+  // The same order the student saw (worked out again from the seed in the signed token)
+  const layout = attemptLayout(
+    seed,
+    test.questions.map((q) => ({ id: q.id, keep: keepsOrder(q) })),
+    test.shuffleQuestions,
+  );
   const result = scoreAttempt({
     questions: test.questions.map((q) => ({ id: q.id, correctOption: q.correctOption })),
     answers: parsed.data.answers,
     startedAt,
     now,
     timeLimitMin: test.timeLimitMin,
+    layout,
   });
-  const review = test.questions.map((q, i) => toReviewQuestion(q, result.results[i]));
+  // The review lists the questions in the order shown
+  const byId = new Map(test.questions.map((q, i) => [q.id, { q, r: result.results[i] }]));
+  const review = layout.map((l) => {
+    const { q, r } = byId.get(l.id)!;
+    return toReviewQuestion(q, r, l.options);
+  });
   return { ok: true, testId, startedAt, result, review };
 }
 
 // Shown only after submitting
-export function toReviewQuestion(q: AnswerKeyRow, result: QuestionResult): ReviewQuestion {
+export function toReviewQuestion(q: AnswerKeyRow, result: QuestionResult, optionOrder: string = "ABCD"): ReviewQuestion {
   return {
     ...toPublicQuestion(q),
     correctOption: q.correctOption,
     explanation: q.explanation,
     selected: result.selected,
     isCorrect: result.isCorrect,
+    optionOrder,
   };
 }

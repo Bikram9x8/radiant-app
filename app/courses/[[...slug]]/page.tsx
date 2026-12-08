@@ -13,6 +13,7 @@ import {
   IconBulb,
 } from "@tabler/icons-react";
 import { prisma } from "@/lib/prisma";
+import { hideUnpublishedAptitude } from "@/lib/tests/aptitude";
 import {
   INTERNSHIPS_ROOT_SLUG,
   INTERNSHIPS_STAGE_SLUG,
@@ -135,10 +136,13 @@ export default async function CoursePage({
   const current = trail.length > 0 ? trail[trail.length - 1] : null;
   const root = trail.length > 0 ? trail[0] : null;
 
-  const children = await prisma.courseNode.findMany({
+  const allChildren = await prisma.courseNode.findMany({
     where: { parentId: current ? current.id : null, isActive: true },
     orderBy: { position: "asc" },
   });
+  // The aptitude practice chapter (Competitive › Aptitude practice) stays active for its practice tests, but its card
+  // is hidden here until at least one aptitude test is published
+  const children = await hideUnpublishedAptitude(allChildren, current);
 
   const isSchool = !!root && SCHOOL_SLUGS.includes(root.slug);
   const isChapter = current?.kind === "CHAPTER";
