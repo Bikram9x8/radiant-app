@@ -19,16 +19,24 @@ export default function LockedTestsManager() {
   const [loading, setLoading] = useState(true);
   const [unlockingId, setUnlockingId] = useState<string | null>(null);
 
-  async function loadData() {
-    setLoading(true);
+  async function fetchLockedCodes(): Promise<LockedCode[]> {
     const res = await fetch("/api/admin/locked-tests");
     const data = await res.json();
-    setLockedCodes(data.lockedCodes || []);
+    return data.lockedCodes || [];
+  }
+
+  async function loadData() {
+    setLoading(true);
+    setLockedCodes(await fetchLockedCodes());
     setLoading(false);
   }
 
+  // First load: `loading` already starts true, so only the result is set (when the request comes back)
   useEffect(() => {
-    loadData();
+    void fetchLockedCodes().then((codes) => {
+      setLockedCodes(codes);
+      setLoading(false);
+    });
   }, []);
 
   async function handleUnlock(accessCodeId: string) {
