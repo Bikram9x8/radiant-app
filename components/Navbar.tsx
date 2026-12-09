@@ -66,10 +66,14 @@ export default function Navbar() {
     setProfileOpen(false);
   }, []);
 
-  // Close the mobile menu when the page changes
-  useEffect(() => {
-    closeMenu();
-  }, [pathname, closeMenu]);
+  // Close the mobile menu when the page changes (done while rendering, React's pattern for state that follows a
+  // changed value, instead of setting state in an effect)
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (pathname !== menuPath) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+    setProfileOpen(false);
+  }
 
   // Stop the page behind the menu from scrolling
   useEffect(() => {

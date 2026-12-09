@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Playwright MCP console logs and snapshots (local tool output)
 .playwright-mcp/
+
+# One-time local admin password recovery script (never committed)
+/scripts/set-admin-password.ts

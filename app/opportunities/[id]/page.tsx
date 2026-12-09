@@ -33,6 +33,26 @@ import { READING_CONTENT_TYPES, entranceMeta, formatTestDate, isTestPost, postKi
 // Reading material rather than a test: "What's inside", and no "Available until" date
 const READING_TYPES = READING_CONTENT_TYPES;
 
+// The fields of /api/opportunities/[id] that this page reads (JSON, so dates arrive as strings)
+type OpportunityDetail = {
+  id: string;
+  title: string;
+  type: string;
+  contentType: string | null;
+  division: string;
+  description: string;
+  eligibility: string | null;
+  location: string | null;
+  mode: string;
+  stipendOrPrize: string | null;
+  duration: string | null;
+  applyDeadline: string;
+  requiresCode: boolean;
+  externalLink: string | null;
+  company: { companyName: string } | null;
+  category: { name: string } | null;
+};
+
 // Readable name for the post type (tests use the same label as their card on the Tests page)
 const TYPE_LABELS: Record<string, string> = {
   QUIZ: "Test",
@@ -66,9 +86,8 @@ export default function OpportunityDetailPage() {
   const [justUnlocked, setJustUnlocked] = useState(false);
   const [alreadyLocked, setAlreadyLocked] = useState(false);
 
-  // Still `any` (a known lint error): the render below assumes the data is loaded once `loading` and
-  // `notFound` are false; a proper type needs a null check there, which would be a behaviour change.
-  const [opportunity, setOpportunity] = useState<any>(null);
+  // Null until loaded; the render below runs only once `loading` and `notFound` are false
+  const [loaded, setOpportunity] = useState<OpportunityDetail | null>(null);
   const [alreadyApplied, setAlreadyApplied] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -194,8 +213,10 @@ export default function OpportunityDetailPage() {
     );
   }
 
+  // Loaded by now (as before: no extra check, so nothing about the page changes); the assertion only informs the types
+  const opportunity = loaded!;
   const isQuiz = opportunity.type === "QUIZ" || opportunity.type === "SOLUTION";
-  const isReading = READING_TYPES.includes(opportunity.contentType);
+  const isReading = opportunity.contentType !== null && READING_TYPES.includes(opportunity.contentType);
   return (
     <div className={shell}>
       <div className={column}>
@@ -301,7 +322,7 @@ export default function OpportunityDetailPage() {
                   </p>
                 </div>
               ) : opportunity.requiresCode && codeUnlocked ? (
-                <SecureTestViewer opportunityId={id} pdfUrl={opportunity.externalLink} />
+                <SecureTestViewer opportunityId={id} pdfUrl={opportunity.externalLink as string} />
               ) : opportunity.requiresCode && !codeUnlocked ? (
                 <div>
                   <div className="flex justify-center mb-4">

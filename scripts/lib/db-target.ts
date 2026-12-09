@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { secureDbUrl } from "../../lib/db-url";
 
 function readDbUrl(file: string) {
   const m = fs.readFileSync(file, "utf8").match(/^DATABASE_URL\s*=\s*"?([^"\r\n]+)"?/m);
@@ -23,5 +24,5 @@ export function openDb(dbFile: string, opts: { write: boolean; allowMain: boolea
   if (opts.write && isMain && !opts.allowMain) {
     throw new Error("Refusing to write: this is the MAIN database (same host as .env). Pass --main only when that is approved.");
   }
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString: secureDbUrl(url) }) });
 }
