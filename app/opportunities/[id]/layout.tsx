@@ -6,7 +6,7 @@ import { isTestPost, postKindLabel, postMetaParts } from "@/lib/test-posts";
 import { SHOW_SCHOOL } from "@/lib/features";
 import { getCourseRootSlug, isSchoolPost } from "@/lib/school-posts";
 
-// Title and description from the post itself ("probability | Radiant Educations"). A post that is not
+// Title and description from the post itself ("probability | UrNextMove"). A post that is not
 // approved (or does not exist) shows "not found" on the page, so it is not indexed.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = fitTitle(`${p.title} | ${SITE_NAME}`, p.title);
   const about = postMetaParts(p).join(" · ");
   const description = isTestPost(p)
-    ? `${kind}: ${p.title}${about ? ` (${about})` : ""}. Free practice test on Radiant Educations.`
-    : `${kind}: ${p.title}${about ? ` (${about})` : ""} on Radiant Educations.`;
+    ? `${kind}: ${p.title}${about ? ` (${about})` : ""}. Free practice test on UrNextMove.`
+    : `${kind}: ${p.title}${about ? ` (${about})` : ""} on UrNextMove.`;
   return { title, description, alternates: { canonical: absoluteUrl(`/opportunities/${id}`) } };
 }
 

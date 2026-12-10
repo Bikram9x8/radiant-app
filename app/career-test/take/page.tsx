@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Take from "@/components/career-test/Take";
 
 export const metadata: Metadata = {
-  title: "Career test | Radiant Educations",
+  title: "Career test | UrNextMove",
   description: "Answer the 50 questions of the free career test.",
   robots: { index: false, follow: false },
 };

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import s from "@/components/site-chrome.module.css";
-import RadiantLogo from "@/components/brand/RadiantLogo";
+import Logo from "@/components/brand/Logo";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_SCHOOL, SHOW_UPDATES } from "@/lib/features";
 import { getExam } from "@/lib/abroad";
+import { SITE_NAME } from "@/lib/site";
 
 type FooterLink = { label: string; href?: string }; // no href = not built yet ("Coming soon")
 type Section = { title: string; links: FooterLink[] };
@@ -46,7 +47,7 @@ const SECTIONS: Section[] = [
   },
   ...(SHOW_ABROAD ? [ABROAD_SECTION] : []),
   {
-    title: "Radiant",
+    title: SITE_NAME,
     links: [
       { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
@@ -75,15 +76,18 @@ export default function Footer() {
         >
           {/* Brand */}
           <div>
-            <Link href="/" aria-label="Radiant Educations home" className="inline-flex rounded-lg">
-              <RadiantLogo className="h-8" />
+            <Link href="/" aria-label="UrNextMove home" className="inline-flex rounded-lg">
+              <Logo className="h-9 w-auto" />
             </Link>
             <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-(--muted)">{BLURB}</p>
           </div>
 
           {SECTIONS.map((section) => (
             <div key={section.title}>
-              <h2 className={`${s.display} ${s.footTitle}`}>{section.title}</h2>
+              {/* The headings are in capitals, except our name: always written "UrNextMove" */}
+              <h2 className={`${s.display} ${s.footTitle}`} style={section.title === SITE_NAME ? { textTransform: "none" } : undefined}>
+                {section.title}
+              </h2>
               <ul className="m-0 list-none p-0">
                 {section.links.map((l) => (
                   <li key={l.label}>
@@ -104,7 +108,7 @@ export default function Footer() {
         </div>
 
         <p className={`${s.divider} mt-10 border-t pt-5 text-sm text-(--muted)`}>
-          © {new Date().getFullYear()} Radiant Educations
+          © {new Date().getFullYear()} {SITE_NAME}
         </p>
       </div>
     </footer>

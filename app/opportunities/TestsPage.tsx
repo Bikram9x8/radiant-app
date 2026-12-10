@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { IconSearch } from "@tabler/icons-react";
+import { CompassSpinner } from "@/components/brand/CompassSpinner";
 import { Skeleton } from "@/components/Skeleton";
 import PostCard, { type PostCardData } from "@/components/tests/PostCard";
 import s from "@/components/school/school.module.css";
@@ -296,7 +297,8 @@ function TestsContent({ initial }: { initial: InitialTests }) {
       </div>
 
       {/* Count + results */}
-      <p aria-live="polite" className="mt-7 mb-4 text-[15px] font-extrabold text-(--hp-muted)">
+      <p aria-live="polite" className="mt-7 mb-4 flex items-center gap-2.5 text-[15px] font-extrabold text-(--hp-muted)">
+        {loading && tests.length === 0 && <CompassSpinner size={28} />}
         {loading && tests.length === 0 ? "Loading tests…" : `${tests.length} test${tests.length === 1 ? "" : "s"}`}
       </p>
 

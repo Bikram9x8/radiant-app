@@ -5,7 +5,7 @@ import { NURSING_TITLE, nursingRows } from "@/lib/colleges/nursing";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = "B.Sc. Nursing colleges in Punjab & Chandigarh on Radiant Educations";
+export const alt = "B.Sc. Nursing colleges in Punjab & Chandigarh on UrNextMove";
 // Rebuilt at most once a day
 export const revalidate = 86400;
 

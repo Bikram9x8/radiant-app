@@ -3,7 +3,7 @@ title: "Study abroad from India 2026: visa fees, money to show and work rules fo
 slug: "study-abroad-from-india-2026-visa-fees-funds-work-rules"
 description: "Student visa fees, the money you must show, and work rules during and after study for Canada, the UK, Australia and Germany, in rupees, each from the official government source."
 category: "Study abroad"
-author: "Radiant Educations team"
+author: "UrNextMove team"
 published: "2026-11-21"
 updated: "2026-11-21"
 factsChecked: "2026-11-18 to 2026-11-20"

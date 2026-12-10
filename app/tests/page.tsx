@@ -8,7 +8,7 @@ import JsonLd from "@/components/JsonLd";
 import s from "@/components/career-test/career.module.css";
 import t from "@/components/tests/tests.module.css";
 
-const TITLE = "Free tests for students: career, stream and more | Radiant Educations";
+const TITLE = "Free tests for students: career, stream and more | UrNextMove";
 const H1 = "Free tests for students";
 const DESCRIPTION =
   "Free tests for Class 9–12 students and graduates: the career test, the stream selector for Class 11, and more on the way. Your results stay private.";

@@ -124,7 +124,7 @@ export default function AdmissionPass() {
           ADMIT<small>FREE · 2027</small>
         </div>
         <div className={s.passTop}>
-          <span>RADIANT · ADMISSION PASS</span>
+          <span>UrNextMove · ADMISSION PASS</span>
           <span className={s.sampleMark}>SAMPLE DATA</span>
         </div>
 

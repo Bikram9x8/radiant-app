@@ -10,7 +10,7 @@ import ComingSoon from "@/components/ComingSoon";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Higher education after Class 12 | Radiant Educations",
+  title: "Higher education after Class 12 | UrNextMove",
   description: "Where to go after Class 12, after graduation and after post-graduation: courses, exams, scholarships and careers.",
   alternates: { canonical: absoluteUrl("/higher") },
 };

@@ -3,7 +3,7 @@ import { allPosts, getPost } from "@/lib/blog";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = "Article on Radiant Educations";
+export const alt = "Article on UrNextMove";
 
 export function generateStaticParams() {
   return allPosts().map((p) => ({ slug: p.slug }));

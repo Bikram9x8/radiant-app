@@ -9,7 +9,7 @@ import TestRunner from "./TestRunner";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const test = await getPublicTest(id);
-  return { title: test ? `${test.title} | Radiant Educations` : "Test not available | Radiant Educations" };
+  return { title: test ? `${test.title} | UrNextMove` : "Test not available | UrNextMove" };
 }
 
 // Public: anyone can take a published test. Answers are never part of this page.

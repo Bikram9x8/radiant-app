@@ -246,6 +246,14 @@
   min-width: 0;
 }
 
+/* Animated logo above the heading */
+.heroLogo {
+  display: block;
+  width: clamp(190px, 46cqi, 270px);
+  height: auto;
+  margin: 0 0 20px;
+}
+
 .h1 .ser {
   font-size: 1.02em;
 }
@@ -1983,7 +1991,7 @@ a.exam:hover {
   font-weight: 700;
 }
 
-/* Why Radiant */
+/* Why UrNextMove */
 .abroadWhy {
   display: grid;
   /* 3 points today, 4 once the rupee point appears */

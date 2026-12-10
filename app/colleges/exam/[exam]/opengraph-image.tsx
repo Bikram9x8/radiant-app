@@ -5,7 +5,7 @@ import { collegesForExam } from "@/lib/colleges/exams";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = "Colleges by entrance exam on Radiant Educations";
+export const alt = "Colleges by entrance exam on UrNextMove";
 // Rebuilt at most once a day
 export const revalidate = 86400;
 

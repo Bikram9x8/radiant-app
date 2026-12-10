@@ -3,7 +3,7 @@ import Runner from "@/components/tests/Runner";
 import { PERSONALITY_DEF, PERSONALITY_PATH } from "@/lib/tests/personality/content";
 
 export const metadata: Metadata = {
-  title: "Personality test | Radiant Educations",
+  title: "Personality test | UrNextMove",
   description: "Answer the statements of the free personality test.",
   robots: { index: false, follow: false },
 };

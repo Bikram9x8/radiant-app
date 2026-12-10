@@ -5,7 +5,7 @@ import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { SITE_DESCRIPTION } from "@/lib/structured-data";
 
-// /llms.txt (https://llmstxt.org): a plain-text guide to the site for AI answer engines: what Radiant is,
+// /llms.txt (https://llmstxt.org): a plain-text guide to the site for AI answer engines: what UrNextMove is,
 // how the facts are checked, the main sections and the pages in them, and how to reach us. Built from the
 // same VERIFIED data as the pages and the sitemap (sections behind a switch only while it is on).
 // Built on each request, so a newly verified college is listed at once without a deploy (the hourly

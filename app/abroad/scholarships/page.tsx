@@ -10,7 +10,7 @@ import s from "@/components/abroad/abroad.module.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/abroad/scholarships",
-  title: "Scholarships abroad for Indian students | Radiant Educations",
+  title: "Scholarships abroad for Indian students | UrNextMove",
   description: "Fully funded and partial scholarships for Indian students to study abroad, each linked to its official page.",
   image: "/abroad/opengraph-image",
 });

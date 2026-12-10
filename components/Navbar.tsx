@@ -8,7 +8,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { IconX } from "@tabler/icons-react";
 import ProfileMenu, { ProfileDisclosure } from "@/components/ProfileMenu";
 import s from "@/components/site-chrome.module.css";
-import RadiantLogo from "@/components/brand/RadiantLogo";
+import { HeaderLogo } from "@/components/brand/Logo";
+import brand from "@/components/brand/brand.module.css";
 import { useNavSection } from "@/components/nav-section";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_SCHOOL, SHOW_UPDATES } from "@/lib/features";
 import { safeReturnTo, withReturnTo } from "@/lib/return-to";
@@ -156,8 +157,8 @@ export default function Navbar() {
         {/* The design's breakpoints: links from 1001px, "Log in" from 1181px, menu button below 1001px */}
         <div className={`${s.wrap} ${s.bar}`}>
           {/* Logo 32px tall like the design (mark 44 x 32), 28px on phones; it can shrink at 320px */}
-          <Link href="/" className="flex min-w-0 shrink items-center rounded-lg">
-            <RadiantLogo className="w-full max-w-[121px] min-[601px]:max-w-[138px]" />
+          <Link href="/" aria-label="UrNextMove home" className={`${brand.logoLink} flex min-w-0 shrink items-center rounded-lg`}>
+            <HeaderLogo className="w-full max-w-[137px] min-[601px]:max-w-[156px]" />
           </Link>
 
           {/* Desktop links */}

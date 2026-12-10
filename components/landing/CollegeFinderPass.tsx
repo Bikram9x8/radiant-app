@@ -140,7 +140,7 @@ export default function CollegeFinderPass({ colleges }: { colleges: CollegeView[
           ADMIT<small>FREE · 2027</small>
         </div>
         <div className={s.passTop}>
-          <span>RADIANT · ADMISSION PASS</span>
+          <span>UrNextMove · ADMISSION PASS</span>
           <span className={s.sampleMark}>VERIFIED</span>
         </div>
 

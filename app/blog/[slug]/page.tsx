@@ -60,7 +60,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     description: post.description,
     datePublished: post.published,
     dateModified: post.updated,
-    // The byline is the Radiant team, so the author is the organisation itself
+    // The byline is the UrNextMove team, so the author is the organisation itself
     author: { "@type": "Organization", name: post.author, url: absoluteUrl("/") },
     publisher: {
       "@type": "Organization",

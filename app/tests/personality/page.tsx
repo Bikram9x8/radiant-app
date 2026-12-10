@@ -11,7 +11,7 @@ import {
 } from "@/lib/tests/personality/content";
 import s from "@/components/career-test/career.module.css";
 
-const TITLE = "Free personality test (Big Five, IPIP) for students | Radiant Educations";
+const TITLE = "Free personality test (Big Five, IPIP) for students | UrNextMove";
 const DESCRIPTION =
   "A free 8–10 minute personality test for Class 9 and above: five sides of your personality from public-domain IPIP questions, and how they can help you choose.";
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     url: absoluteUrl(PERSONALITY_PATH),
     title: TITLE,
     description: DESCRIPTION,
-    siteName: "Radiant Educations",
+    siteName: "UrNextMove",
     locale: "en_IN",
     images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, type: "image/png" }],
   },

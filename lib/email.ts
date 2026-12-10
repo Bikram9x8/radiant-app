@@ -2,7 +2,7 @@ import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-const FROM_ADDRESS = "Radiant Educations <onboarding@resend.dev>";
+const FROM_ADDRESS = "UrNextMove <onboarding@resend.dev>";
 
 export async function sendEmail({
   to,

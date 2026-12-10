@@ -9,7 +9,7 @@ import t from "@/components/tests/tests.module.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/tests/aptitude",
-  title: "Free aptitude practice: numerical, logical, verbal and spatial | Radiant Educations",
+  title: "Free aptitude practice: numerical, logical, verbal and spatial | UrNextMove",
   description:
     "Four free 10-minute aptitude practice sets with a worked solution for every question. Practice only: no IQ, no percentile.",
 });

@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import CompassLoading from "@/components/brand/CompassSpinner";
 import type { Answers, TestDef } from "@/lib/tests/engine";
 import { useTestProgress, writeProgress } from "@/lib/tests/progress";
 import { deleteMyTestResults } from "@/lib/tests/actions";
@@ -71,7 +72,7 @@ export default function ResultFrame({
   }, [isSample, preferSaved, local, saved, deleted, sampleAnswers, sampleLevel]);
 
   if (!isSample && !(preferSaved && saved) && progress === undefined)
-    return <div className={s.wrap} style={{ minHeight: "60vh" }} aria-busy="true" />;
+    return <CompassLoading label="Loading your result…" />;
 
   if (!data) {
     const inProgress = progress && !progress.finishedAt;

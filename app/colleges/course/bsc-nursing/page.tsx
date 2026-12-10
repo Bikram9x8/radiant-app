@@ -228,7 +228,7 @@ export default async function NursingPage() {
         <section className={`${n.section} ${n.cta}`} aria-labelledby="nf-next">
           <div>
             <h2 id="nf-next">Not sure nursing is for you?</h2>
-            <p>Take our free career test, or ask Radiant about colleges and admission.</p>
+            <p>Take our free career test, or ask UrNextMove about colleges and admission.</p>
           </div>
           <div className={n.ctaAct}>
             {SHOW_CAREER_TEST && (
@@ -237,7 +237,7 @@ export default async function NursingPage() {
               </Link>
             )}
             <Link className={`${s.btn} ${s.btnOutDark}`} href="/contact">
-              Ask Radiant
+              Ask UrNextMove
             </Link>
           </div>
         </section>

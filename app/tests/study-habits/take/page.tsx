@@ -3,7 +3,7 @@ import Runner from "@/components/tests/Runner";
 import { STUDY_DEF, STUDY_PATH } from "@/lib/tests/study-habits/content";
 
 export const metadata: Metadata = {
-  title: "Study habits test | Radiant Educations",
+  title: "Study habits test | UrNextMove",
   description: "Answer the statements of the free study habits test.",
   robots: { index: false, follow: false },
 };

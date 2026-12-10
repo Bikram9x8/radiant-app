@@ -2,6 +2,7 @@ import Link from "next/link";
 import { IconSearch } from "@tabler/icons-react";
 import s from "./landing.module.css";
 import AdmissionPass from "./AdmissionPass";
+import Logo from "@/components/brand/Logo";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_UPDATES } from "@/lib/features";
 
 // Hand-drawn underline under an accent word (drawDelay: start of its draw animation, when it differs
@@ -110,6 +111,7 @@ export default function Hero({ finder }: { finder?: React.ReactNode } = {}) {
       <span className={`${s.blob} ${s.blobB}`} aria-hidden="true" />
 
       <div className={s.heroText}>
+        <Logo variant="animated" className={s.heroLogo} />
         <h1 className={s.h1}>
           <span className={s.line}>
             Find your <RotatingAccent />

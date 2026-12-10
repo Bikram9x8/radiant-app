@@ -7,8 +7,8 @@ import { SHOW_PERSONALITY, SHOW_STREAM_SELECTOR, SHOW_STUDY_HABITS } from "@/lib
 
 export const metadata: Metadata = pageMeta({
   path: "/contact",
-  title: "Contact us | Radiant Educations",
-  description: "How to reach Radiant Educations by email or phone with a question, a correction or a suggestion.",
+  title: "Contact us | UrNextMove",
+  description: "How to reach UrNextMove by email or phone with a question, a correction or a suggestion.",
 });
 
 export default function ContactPage() {

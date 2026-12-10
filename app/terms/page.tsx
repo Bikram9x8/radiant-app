@@ -3,8 +3,8 @@ import { pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   path: "/terms",
-  title: "Terms of use | Radiant Educations",
-  description: "The rules for using Radiant Educations: accounts, content, official sources and limits of liability.",
+  title: "Terms of use | UrNextMove",
+  description: "The rules for using UrNextMove: accounts, content, official sources and limits of liability.",
 });
 
 import Link from "next/link";
@@ -14,14 +14,15 @@ export default function TermsPage() {
     <div className="max-w-3xl mx-auto px-6 py-16">
       <div className="glass rounded-[18px] p-8 prose-container">
         <h1 className="mb-3 font-display text-[40px] leading-[0.95] font-extrabold uppercase text-ink sm:text-5xl">Terms of <span className="font-serif font-normal normal-case italic text-teal">service</span></h1>
-        <p className="text-sm text-muted mb-8">Last updated: July 2026</p>
+        <p className="text-sm text-muted mb-2">Last updated: December 2026</p>
+        <p className="text-sm text-ink-2 mb-8">UrNextMove is operated by Radiant Educations.</p>
 
         <div className="flex flex-col gap-6 text-ink-2 text-sm leading-relaxed">
           <section>
             <h2 className="mb-2 font-display text-[22px] leading-tight font-extrabold uppercase tracking-[0.01em] text-ink">1. Acceptance of Terms</h2>
             <p>
-              By accessing or using Radiant Educations (&quot;the Platform&quot;), you agree to be bound by these Terms of
-              Service. If you do not agree, please do not use the Platform.
+              By accessing or using UrNextMove (&quot;the Platform&quot;), operated by Radiant Educations, you agree to be
+              bound by these Terms of Service. If you do not agree, please do not use the Platform.
             </p>
           </section>
 
