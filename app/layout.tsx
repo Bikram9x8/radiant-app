@@ -87,11 +87,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Shared links show the large picture (each page's Open Graph image)
   twitter: { card: "summary_large_image" },
-  title: "Radiant Educations",
+  title: "UrNextMove",
   description:
     "Colleges, entrance exams and the latest admission updates after Class 12. Every fact links to its official source.",
   // Icons come from Next's file conventions: app/favicon.ico, app/icon.svg, app/apple-icon.png
-  // and app/manifest.ts (all made from the logo mark in components/brand/brand-svg.ts).
+  // and app/manifest.ts (files from the UrNextMove logo pack).
 };
 
 export default function RootLayout({

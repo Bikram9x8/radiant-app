@@ -23,14 +23,14 @@ import JsonLd from "@/components/JsonLd";
 import { organization, SITE_DESCRIPTION, website } from "@/lib/structured-data";
 
 // Under 65 characters (search results cut longer titles)
-const HOME_TITLE = "Radiant Educations: colleges and entrance exams after Class 12";
+const HOME_TITLE = "UrNextMove: colleges and entrance exams after Class 12";
 const HOME_DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   title: HOME_TITLE,
   description: HOME_DESCRIPTION,
   alternates: { canonical: absoluteUrl("/") },
-  openGraph: { type: "website", url: absoluteUrl("/"), title: HOME_TITLE, description: HOME_DESCRIPTION, siteName: "Radiant Educations", locale: "en_IN" },
+  openGraph: { type: "website", url: absoluteUrl("/"), title: HOME_TITLE, description: HOME_DESCRIPTION, siteName: "UrNextMove", locale: "en_IN" },
 };
 
 // Cached and rebuilt in the background at most every 5 minutes (the same page for every visitor).

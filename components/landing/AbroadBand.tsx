@@ -104,7 +104,7 @@ export default function AbroadBand() {
 
       <div className={s.abroadSub}>
         <h3 className={s.abroadH3}>
-          Why <span className={s.ser}>Radiant</span>
+          Why <span className={s.ser}>UrNextMove</span>
         </h3>
         <ul className={s.abroadWhy}>
           {why.map((w) => (

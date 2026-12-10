@@ -15,7 +15,7 @@ import { CollegeCard, ExamCard, TypeIcon, UpdateCard } from "@/components/search
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Search · Radiant Educations",
+  title: "Search · UrNextMove",
   // Result pages are for visitors, not for search engines
   robots: { index: false, follow: true },
   description: SHOW_SCHOOL

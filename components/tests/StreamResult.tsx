@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import CompassLoading from "@/components/brand/CompassSpinner";
 import {
   DISCLAIMER,
   P2_LINES,
@@ -68,7 +69,7 @@ export default function StreamResult({
   }, [sample, preferSaved, local, saved, deleted]);
   const r = useMemo(() => (data ? scoreStream(data.answers) : null), [data]);
 
-  if (!sample && !(preferSaved && saved) && progress === undefined) return <div className={s.wrap} style={{ minHeight: "60vh" }} aria-busy="true" />;
+  if (!sample && !(preferSaved && saved) && progress === undefined) return <CompassLoading label="Loading your result…" />;
 
   if (!r || !data) {
     const inProgress = progress && !progress.finishedAt;

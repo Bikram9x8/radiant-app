@@ -5,7 +5,7 @@ import { place } from "@/lib/colleges/format";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = "College on Radiant Educations";
+export const alt = "College on UrNextMove";
 // Rebuilt at most once a day (a college's name and place rarely change)
 export const revalidate = 86400;
 

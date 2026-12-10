@@ -3,8 +3,8 @@ import { pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   path: "/privacy",
-  title: "Privacy policy | Radiant Educations",
-  description: "What Radiant Educations collects, why, how long it is kept and how to ask for it to be removed.",
+  title: "Privacy policy | UrNextMove",
+  description: "What UrNextMove collects, why, how long it is kept and how to ask for it to be removed.",
 });
 
 import Link from "next/link";
@@ -14,7 +14,8 @@ export default function PrivacyPage() {
     <div className="max-w-3xl mx-auto px-6 py-16">
       <div className="glass rounded-[18px] p-8">
         <h1 className="mb-3 font-display text-[40px] leading-[0.95] font-extrabold uppercase text-ink sm:text-5xl">Privacy <span className="font-serif font-normal normal-case italic text-teal">policy</span></h1>
-        <p className="text-sm text-muted mb-8">Last updated: July 2026</p>
+        <p className="text-sm text-muted mb-2">Last updated: July 2026</p>
+        <p className="text-sm text-ink-2 mb-8">UrNextMove is operated by Radiant Educations.</p>
 
         <div className="flex flex-col gap-6 text-ink-2 text-sm leading-relaxed">
           <section>

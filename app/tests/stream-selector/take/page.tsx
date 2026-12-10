@@ -3,7 +3,7 @@ import Runner from "@/components/tests/Runner";
 import { STREAM_DEF, STREAM_PATH } from "@/lib/tests/stream-selector/content";
 
 export const metadata: Metadata = {
-  title: "Stream selector | Radiant Educations",
+  title: "Stream selector | UrNextMove",
   description: "Answer the questions of the free stream selector.",
   robots: { index: false, follow: false },
 };

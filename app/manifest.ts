@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // Web app manifest (served at /manifest.webmanifest). Icons are made from the logo mark.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Radiant Educations",
-    short_name: "Radiant",
+    name: "UrNextMove",
+    short_name: "UrNextMove",
     description: "Colleges, courses, entrance exams, scholarships and internships for students across India.",
     start_url: "/",
     display: "standalone",

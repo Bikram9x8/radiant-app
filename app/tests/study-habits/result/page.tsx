@@ -6,7 +6,7 @@ import { testsSavingOn } from "@/lib/tests/server";
 import StudyHabitsResult from "@/components/tests/StudyHabitsResult";
 
 export const metadata: Metadata = {
-  title: "Your study habits result | Radiant Educations",
+  title: "Your study habits result | UrNextMove",
   description: "Your five study habits, with one practical tip for each.",
   robots: { index: false, follow: false },
 };

@@ -9,7 +9,7 @@ import { savedForResultPage } from "@/lib/tests/result-page";
 import StreamResult from "@/components/tests/StreamResult";
 
 export const metadata: Metadata = {
-  title: "Your stream selector result | Radiant Educations",
+  title: "Your stream selector result | UrNextMove",
   description: "The four Class 11 streams ranked by how well they fit you.",
   robots: { index: false, follow: false },
 };

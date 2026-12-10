@@ -43,19 +43,19 @@ export const NEXT_STEPS: Record<LevelKey, string[]> = {
     "Talk about your result with your parents and teachers before you choose a stream.",
     "Try a club, project or short course in your top interest area this year.",
     "Look up the courses listed under each direction to see what they involve.",
-    "Book a free counselling call with Radiant if you want help choosing your stream.",
+    "Book a free counselling call with UrNextMove if you want help choosing your stream.",
   ],
   "11-12": [
     "Shortlist two or three courses from your directions and check their eligibility.",
     "Note the entrance exams for those courses and their application dates.",
-    "Look at colleges that offer the courses or accept the exams on Radiant.",
-    "Book a free counselling call with Radiant to plan your applications.",
+    "Look at colleges that offer the courses or accept the exams on UrNextMove.",
+    "Book a free counselling call with UrNextMove to plan your applications.",
   ],
   grad: [
     "Shortlist the fields that interest you most and the roles or degrees in them.",
     "Look for internships, projects or short courses to try a field before you commit.",
     "Check entrance exams for postgraduate options (for example CAT for an MBA).",
-    "Book a free counselling call with Radiant to talk through your options.",
+    "Book a free counselling call with UrNextMove to talk through your options.",
   ],
 };
 

@@ -8,7 +8,7 @@ const fromEnv =
   "http://localhost:3000";
 
 export const SITE_URL = fromEnv.replace(/\/+$/, "");
-export const SITE_NAME = "Radiant Educations";
+export const SITE_NAME = "UrNextMove";
 
 /** Longest page title we use: search results cut titles off at about 65 characters */
 export const MAX_TITLE = 65;

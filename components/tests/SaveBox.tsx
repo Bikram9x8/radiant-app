@@ -103,7 +103,7 @@ export default function SaveBox({
       </h2>
       <p className={s.muted} style={{ margin: "0 0 14px" }}>
         You are under 18, so a parent or guardian must agree before we save your results. They agree once, and it
-        counts for every test on Radiant. You can see and print this result either way, and you can delete it at any time.
+        counts for every test on UrNextMove. You can see and print this result either way, and you can delete it at any time.
       </p>
       <label className={s.check}>
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />

@@ -41,17 +41,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       subject: "Your company account has been approved!",
       html: `
         <p>Hi${companyProfile?.companyName ? " " + companyProfile.companyName : ""},</p>
-        <p>Your company account on <strong>Radiant Educations</strong> has been approved. You can now log in and start posting opportunities.</p>
+        <p>Your company account on <strong>UrNextMove</strong> has been approved. You can now log in and start posting opportunities.</p>
         <p><a href="https://app.radianteducareer.com/login">Log in here</a></p>
       `,
     });
   } else if (status === "REJECTED") {
     await sendEmail({
       to: updated.email,
-      subject: "Update on your Radiant Educations account",
+      subject: "Update on your UrNextMove account",
       html: `
         <p>Hi${companyProfile?.companyName ? " " + companyProfile.companyName : ""},</p>
-        <p>Unfortunately, your company account application on Radiant Educations was not approved at this time.</p>
+        <p>Unfortunately, your company account application on UrNextMove was not approved at this time.</p>
       `,
     });
   }

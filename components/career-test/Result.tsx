@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import CompassLoading from "@/components/brand/CompassSpinner";
 import {
   AREAS,
   AREA_ORDER,
@@ -23,7 +24,7 @@ import SaveBox from "./SaveBox";
 import s from "./career.module.css";
 
 export const DISCLAIMER =
-  "These are directions to explore, not a final answer. Talk them over with your parents, teachers or a Radiant counsellor.";
+  "These are directions to explore, not a final answer. Talk them over with your parents, teachers or a UrNextMove counsellor.";
 
 const LEVEL_COLOR = {
   Strong: "#047857",
@@ -84,9 +85,7 @@ export default function Result({
   );
 
   if (!sample && !saved && progress === undefined)
-    return (
-      <div className={s.wrap} style={{ minHeight: "60vh" }} aria-busy="true" />
-    );
+    return <CompassLoading label="Loading your result…" />;
 
   if (!r || !data) {
     return (

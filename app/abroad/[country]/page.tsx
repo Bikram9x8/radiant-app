@@ -27,10 +27,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ country: string }> }): Promise<Metadata> {
   const { country } = await params;
   const c = getCountry(country);
-  if (!c) return { title: "Study abroad | Radiant Educations" };
+  if (!c) return { title: "Study abroad | UrNextMove" };
   return pageMeta({
     path: `/abroad/${c.slug}`,
-    title: fitTitle(`Study in ${c.name} from India: costs and visa | Radiant Educations`, `Study in ${c.name} | Radiant Educations`),
+    title: fitTitle(`Study in ${c.name} from India: costs and visa | UrNextMove`, `Study in ${c.name} | UrNextMove`),
     description: `Costs in rupees, intakes, work rights and visa steps for Indian students in ${c.name}, each from an official source with the date checked.`,
     image: "/abroad/opengraph-image",
   });

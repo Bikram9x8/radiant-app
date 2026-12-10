@@ -22,11 +22,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ exam: string }> }): Promise<Metadata> {
   const { exam } = await params;
   const e = getExam(exam);
-  if (!e) return { title: "Study abroad | Radiant Educations" };
+  if (!e) return { title: "Study abroad | UrNextMove" };
   const name = `${e.name}${e.subtitle ? ` ${e.subtitle}` : ""}`;
   return pageMeta({
     path: `/abroad/exams/${e.slug}`,
-    title: fitTitle(`${name} | Study abroad | Radiant Educations`, `${name} | Radiant Educations`, name),
+    title: fitTitle(`${name} | Study abroad | UrNextMove`, `${name} | UrNextMove`, name),
     description: `${name} for Indian students: test format, the scores countries ask for and the fee, each from an official source with the date checked.`,
     image: "/abroad/opengraph-image",
   });

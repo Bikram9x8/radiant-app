@@ -116,7 +116,7 @@ export function coursesJsonLd(c: CollegeView): JsonLdNode | null {
   };
 }
 
-/** The page about the college: a WebPage about the college, by Radiant */
+/** The page about the college: a WebPage about the college, by UrNextMove */
 export function collegePageNode(c: CollegeView, description: string, checked: string | null): JsonLdNode {
   const url = absoluteUrl(collegePath(c.slug));
   return {

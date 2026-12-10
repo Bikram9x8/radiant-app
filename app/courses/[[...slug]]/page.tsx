@@ -71,7 +71,7 @@ const CLASS_SECTIONS = [
   { slug: "revision-notes", label: "Revision Notes", text: "Quick notes for last-minute revision.", type: "REVISION_NOTES", Icon: IconBulb },
 ];
 
-// Title from the course name ("Law Internships – Internships | Radiant Educations"). While nothing in
+// Title from the course name ("Law Internships – Internships | UrNextMove"). While nothing in
 // this part of the tree has an approved post yet, the page only says "Coming soon": it stays online
 // but is not indexed (read-only lookups; nothing is changed or deleted).
 export async function generateMetadata({ params }: { params: Promise<{ slug?: string[] }> }): Promise<Metadata> {
@@ -102,7 +102,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
     `${current.name} | ${SITE_NAME}`,
     current.name,
   );
-  const description = `${current.name}${parent ? ` (${parent.name})` : ""}: guides, tests and study material on Radiant Educations.`;
+  const description = `${current.name}${parent ? ` (${parent.name})` : ""}: guides, tests and study material on UrNextMove.`;
   return {
     title,
     description,

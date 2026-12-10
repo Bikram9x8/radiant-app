@@ -1,0 +1,32 @@
+/* Compass needle of the UrNextMove logo: turns on hover in the header, swings in the loading spinner */
+.hoverNeedle,
+.swingNeedle {
+  transform-box: view-box;
+  transform-origin: 66px 66px;
+}
+
+.hoverNeedle {
+  transition: transform 250ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .logoLink:hover .hoverNeedle {
+    transform: rotate(25deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swingNeedle {
+    animation: swing 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-30deg);
+  }
+  50% {
+    transform: rotate(30deg);
+  }
+}

@@ -14,7 +14,7 @@ import s from "@/components/abroad/abroad.module.css";
 
 export const metadata: Metadata = pageMeta({
   path: "/abroad",
-  title: "Study abroad for Indian students | Radiant Educations",
+  title: "Study abroad for Indian students | UrNextMove",
   description:
     "Country guides, costs in rupees, exam prep and scholarships for Indian students, with the official source and date for every fact.",
 });
@@ -42,7 +42,7 @@ export default function AbroadHubPage() {
       <div className={s.band}>
         <div className={`${s.wrap} ${s.hubGrid}`}>
           <div>
-            <p className={s.crumb}>Radiant / International education</p>
+            <p className={s.crumb}>UrNextMove / International education</p>
             <h1 className={s.h1}>
               Study <span className={s.serLight}>abroad</span>
               <br />

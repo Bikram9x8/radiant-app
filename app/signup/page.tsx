@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sign up free | Radiant Educations",
-  description: "Create a free Radiant Educations student account.",
+  title: "Sign up free | UrNextMove",
+  description: "Create a free UrNextMove student account.",
   robots: { index: false, follow: true },
 };
 

@@ -32,7 +32,7 @@ export default function Report({
       <style>{"@media print { body header, body footer { display: none !important; } }"}</style>
 
       <div className={s.head}>
-        <p className={s.brand}>Radiant Educations · Career test report</p>
+        <p className={s.brand}>UrNextMove · Career test report</p>
         <p className={s.meta}>
           {sample ? "SAMPLE REPORT (example answers) · " : ""}
           {levelText} · {date}

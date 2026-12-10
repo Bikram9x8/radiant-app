@@ -6,7 +6,7 @@ import { testsSavingOn } from "@/lib/tests/server";
 import PersonalityResult from "@/components/tests/PersonalityResult";
 
 export const metadata: Metadata = {
-  title: "Your personality result | Radiant Educations",
+  title: "Your personality result | UrNextMove",
   description: "Five sides of your personality, with fixed bands.",
   robots: { index: false, follow: false },
 };

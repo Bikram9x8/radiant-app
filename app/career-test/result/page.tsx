@@ -8,7 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { lastAttempt, savingOn } from "@/lib/career-test/server";
 
 export const metadata: Metadata = {
-  title: "Your career test result | Radiant Educations",
+  title: "Your career test result | UrNextMove",
   description: "Your interest type, reasoning strengths and the directions that suit you.",
   robots: { index: false, follow: false },
 };

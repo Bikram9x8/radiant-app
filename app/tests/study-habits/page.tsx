@@ -4,7 +4,7 @@ import TestIntro, { IntroAside } from "@/components/tests/TestIntro";
 import { AREA_COLORS, PROMPT, STUDY_DEF, STUDY_LEVELS, STUDY_PATH } from "@/lib/tests/study-habits/content";
 import s from "@/components/career-test/career.module.css";
 
-const TITLE = "Study habits test: how you study, and how to study smarter | Radiant Educations";
+const TITLE = "Study habits test: how you study, and how to study smarter | UrNextMove";
 const DESCRIPTION =
   "A free 7-minute study habits test for Class 8 and above: planning, focus, revision, exams and staying calm, with one practical tip for each.";
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     url: absoluteUrl(STUDY_PATH),
     title: TITLE,
     description: DESCRIPTION,
-    siteName: "Radiant Educations",
+    siteName: "UrNextMove",
     locale: "en_IN",
     images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, type: "image/png" }],
   },
