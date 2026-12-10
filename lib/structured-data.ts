@@ -3,6 +3,7 @@
 //
 // Rules: every value comes from data the page itself shows (VERIFIED rows only, never drafts); no ratings,
 // reviews or invented FAQs; empty values are left out instead of being sent as "" or null.
+import { LOGO_VERSION } from "@/components/brand/brand-svg";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export type JsonLdNode = Record<string, unknown>;
@@ -21,7 +22,7 @@ export function organization(): JsonLdNode {
     "@id": ORG_ID,
     name: SITE_NAME,
     url: `${SITE_URL}/`,
-    logo: { "@type": "ImageObject", url: absoluteUrl("/brand/icon-512.png"), width: 512, height: 512 },
+    logo: { "@type": "ImageObject", url: absoluteUrl(`/brand/icon-512.png${LOGO_VERSION}`), width: 512, height: 512 },
     description: SITE_DESCRIPTION,
   };
 }

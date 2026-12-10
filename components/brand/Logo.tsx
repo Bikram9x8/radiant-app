@@ -1,6 +1,6 @@
 import Compass from "./Compass";
 import { WORD_NEXTMOVE, WORD_UR } from "./brand-paths";
-import { BRAND, LOGO_HEIGHT, LOGO_WIDTH } from "./brand-svg";
+import { BRAND, LOGO_HEIGHT, LOGO_VERSION, LOGO_WIDTH } from "./brand-svg";
 import s from "./brand.module.css";
 
 const FILES = {
@@ -15,7 +15,7 @@ const FILES = {
 export default function Logo({ variant = "light", className = "" }: { variant?: keyof typeof FILES; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a small SVG file: nothing for next/image to resize
-    <img src={FILES[variant]} alt="UrNextMove" width={LOGO_WIDTH} height={LOGO_HEIGHT} className={className} />
+    <img src={FILES[variant] + LOGO_VERSION} alt="UrNextMove" width={LOGO_WIDTH} height={LOGO_HEIGHT} className={className} />
   );
 }
 
