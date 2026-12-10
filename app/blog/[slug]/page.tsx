@@ -1,3 +1,4 @@
+import { LOGO_VERSION } from "@/components/brand/brand-svg";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -67,7 +68,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       "@id": ORG_ID,
       name: SITE_NAME,
       url: absoluteUrl("/"),
-      logo: { "@type": "ImageObject", url: absoluteUrl("/brand/icon-512.png") },
+      logo: { "@type": "ImageObject", url: absoluteUrl(`/brand/icon-512.png${LOGO_VERSION}`) },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     keywords: post.tags.join(", "),

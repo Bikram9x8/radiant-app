@@ -91,7 +91,7 @@ export const metadata: Metadata = {
   description:
     "Colleges, entrance exams and the latest admission updates after Class 12. Every fact links to its official source.",
   // Icons come from Next's file conventions: app/favicon.ico, app/icon.svg, app/apple-icon.png
-  // and app/manifest.ts (files from the UrNextMove logo pack).
+  // and app/manifest.ts (files from the UrNextMove logo pack; the tab icons are v1, without the "ur" badge, which is too small to read there).
 };
 
 export default function RootLayout({
