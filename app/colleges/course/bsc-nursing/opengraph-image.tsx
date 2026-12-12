@@ -1,11 +1,11 @@
 import { ogImage, OG_SIZE, OG_TYPE } from "@/lib/og";
 import { SHOW_COLLEGES } from "@/lib/features";
 import { verifiedColleges } from "@/lib/colleges/data";
-import { NURSING_TITLE, nursingRows } from "@/lib/colleges/nursing";
+import { nursingRows, nursingStates, nursingTitle } from "@/lib/colleges/nursing";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = "B.Sc. Nursing colleges in Punjab & Chandigarh on UrNextMove";
+export const alt = "B.Sc. Nursing colleges on UrNextMove";
 // Rebuilt at most once a day
 export const revalidate = 86400;
 
@@ -15,7 +15,7 @@ export default async function Image() {
   const count = new Set(rows.map((r) => r.college.slug)).size;
   return ogImage({
     label: "Course",
-    title: NURSING_TITLE,
+    title: nursingTitle(nursingStates(rows)),
     line: count ? `${count} checked colleges: eligibility, admission routes and seats` : undefined,
   });
 }
