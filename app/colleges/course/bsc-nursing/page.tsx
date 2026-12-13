@@ -6,11 +6,13 @@ import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 import { verifiedColleges } from "@/lib/colleges/data";
 import {
   NURSING_PATH,
-  NURSING_TITLE,
   nursingFacts,
   nursingFaq,
+  nursingFeeText,
   nursingHits,
+  nursingPlaces,
   nursingRows,
+  nursingTitle,
   type NursingFacts,
 } from "@/lib/colleges/nursing";
 import { collegePath } from "@/lib/colleges/seo";
@@ -36,20 +38,24 @@ async function load() {
   return rows.length ? rows : null;
 }
 
-const describe = (f: NursingFacts) =>
-  fitDescription(
-    `${f.colleges} B.Sc. Nursing colleges in Punjab and Chandigarh: eligibility, admission routes, seats and fees, each from an official source with the date it was checked.`,
-    `${f.colleges} B.Sc. Nursing colleges in Punjab and Chandigarh: eligibility, admission routes and fees from official sources.`,
-    `B.Sc. Nursing colleges in Punjab and Chandigarh, from official sources.`,
+const describe = (f: NursingFacts) => {
+  const where = f.states.length ? ` in ${nursingPlaces(f.states, "and")}` : "";
+  return fitDescription(
+    `${f.colleges} B.Sc. Nursing colleges${where}: eligibility, admission routes, seats and fees, each from an official source with the date it was checked.`,
+    `${f.colleges} B.Sc. Nursing colleges${where}: eligibility, admission routes and fees from official sources.`,
+    `B.Sc. Nursing colleges${where}, from official sources.`,
   );
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   if (!SHOW_COLLEGES) return {};
   const rows = await load();
   if (!rows) return { title: `Not found | ${SITE_NAME}`, robots: { index: false } };
   const url = absoluteUrl(NURSING_PATH);
-  const title = fitTitle(`${NURSING_TITLE} | ${SITE_NAME}`, NURSING_TITLE);
-  const description = describe(nursingFacts(rows));
+  const f = nursingFacts(rows);
+  const pageTitle = nursingTitle(f.states);
+  const title = fitTitle(`${pageTitle} | ${SITE_NAME}`, pageTitle);
+  const description = describe(f);
   return {
     title,
     description,
@@ -74,7 +80,7 @@ function Src({ url, name, checked }: { url: string; name: string; checked: strin
 
 // B.Sc. Nursing (one shareable page for students and the partner school): key facts with their sources, the
 // admission routes built from each course's entrance data, every VERIFIED college with a Nursing-stream
-// course as /search cards (filter by type, district, girls only), a short FAQ from the same facts, and the
+// course as /search cards (filter by state, type, district, girls only), a short FAQ from the same facts, and the
 // next steps. Nothing on it is typed in by hand: lib/colleges/nursing.ts builds it from the verified rows.
 export default async function NursingPage() {
   if (!SHOW_COLLEGES) notFound();
@@ -84,19 +90,20 @@ export default async function NursingPage() {
   const hits = nursingHits(rows);
   const faq = nursingFaq(f);
   const elig = f.eligibility;
+  const title = nursingTitle(f.states);
 
   return (
     <div className={`${s.page} flex-1`}>
       {/* JSON-LD: the page, the colleges it lists (in the same order), its breadcrumb and its FAQ */}
       <JsonLd
         nodes={[
-          webPage("CollectionPage", NURSING_PATH, NURSING_TITLE, describe(f), {
+          webPage("CollectionPage", NURSING_PATH, title, describe(f), {
             about: { "@type": "Thing", name: "B.Sc. Nursing" },
             publisher: orgRef(),
             ...(f.checked ? { dateModified: f.checked } : {}),
           }),
           itemList(
-            NURSING_TITLE,
+            title,
             hits.map((h) => ({ name: h.name, url: absoluteUrl(collegePath(h.slug)) })),
           ),
           breadcrumbList(CRUMBS),
@@ -109,7 +116,7 @@ export default async function NursingPage() {
           <Link href={CRUMBS[0].path}>{CRUMBS[0].name}</Link> / <span aria-current="page">{CRUMBS[1].name}</span>
         </nav>
         <h1 className={s.h1}>
-          B.Sc. Nursing colleges <span className={s.ser}>in Punjab &amp; Chandigarh</span>
+          B.Sc. Nursing colleges{f.states.length > 0 && <> <span className={s.ser}>in {nursingPlaces(f.states)}</span></>}
         </h1>
         <p className={s.lead}>
           {`${f.colleges} government and private colleges we checked on official pages, with eligibility, how admission works and seats where the college publishes them. `}
@@ -192,7 +199,7 @@ export default async function NursingPage() {
             <div className={n.fact}>
               <dt>Fees</dt>
               <dd>
-                {`Punjab's fee notification for the 2026 session is not out yet: the BFUHS PPMET-2026 prospectus prints only the provisional 2025 fees. So most fees here show “Not available yet” (${f.withFee} of ${f.courses} courses show a published fee).`}
+                {nursingFeeText(f)}
                 {elig && <Src url={elig.src.url} name={elig.srcName} checked={elig.src.checked} />}
               </dd>
             </div>
