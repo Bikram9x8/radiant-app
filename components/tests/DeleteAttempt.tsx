@@ -3,12 +3,24 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteMyCareerAttempt, deleteMyTestAttempt } from "@/lib/tests/actions";
+import { deleteMyClassTestAttempt } from "@/lib/tests/class-tests/actions";
 import s from "@/components/landing/landing.module.css";
 import t from "./tests.module.css";
 
-// "Delete" for one saved result on the dashboard, with a confirm step. The server deletes it only if it belongs to
-// the logged-in student.
-export default function DeleteAttempt({ id, kind, name }: { id: string; kind: "test" | "career"; name: string }) {
+// "Delete" for one saved result on the dashboard (and for a class aptitude or reasoning result on its class page,
+// kind "class" with its class group), with a confirm step. The server deletes it only if it belongs to the logged-in
+// student.
+export default function DeleteAttempt({
+  id,
+  kind,
+  name,
+  band,
+}: {
+  id: string;
+  kind: "test" | "career" | "class";
+  name: string;
+  band?: string;
+}) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -16,7 +28,11 @@ export default function DeleteAttempt({ id, kind, name }: { id: string; kind: "t
   async function remove() {
     setBusy(true);
     try {
-      await (kind === "career" ? deleteMyCareerAttempt(id) : deleteMyTestAttempt(id));
+      await (kind === "career"
+        ? deleteMyCareerAttempt(id)
+        : kind === "class"
+          ? deleteMyClassTestAttempt({ id, band })
+          : deleteMyTestAttempt(id));
     } finally {
       setBusy(false);
       setAsking(false);

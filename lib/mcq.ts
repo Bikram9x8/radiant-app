@@ -9,6 +9,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MCQ_COURSE_SLUGS, MCQ_OPTIONS, QUESTION_LIMITS, type McqChapter } from "@/lib/mcq-shared";
 import { attemptLayout, orderDependent, type QuestionLayout } from "@/lib/mcq-shuffle";
+import { visibleTestWhere } from "@/lib/tests/class-tests/server";
 
 export { MCQ_COURSE_SLUGS, MCQ_OPTIONS };
 export type { McqChapter };
@@ -202,7 +203,7 @@ export function toPublicQuestion(q: PublicQuestionRow): PublicQuestion {
 // A published test with its active questions in order, without answers
 export async function getPublicTest(testId: string) {
   const test = await prisma.mcqTest.findFirst({
-    where: { id: testId, isPublished: true },
+    where: { id: testId, isPublished: true, ...visibleTestWhere() },
     select: {
       id: true,
       title: true,
@@ -223,7 +224,7 @@ export async function getPublicTest(testId: string) {
 // Same test with correct answers and explanations: for scoring and the answer key only
 export async function getTestWithAnswers(testId: string) {
   const test = await prisma.mcqTest.findFirst({
-    where: { id: testId, isPublished: true },
+    where: { id: testId, isPublished: true, ...visibleTestWhere() },
     select: {
       id: true,
       title: true,
@@ -252,7 +253,7 @@ export function keepsOrder(q: { keepOptionOrder: boolean; optionA: string; optio
 // The layout of one attempt of a published test (question order and each question's option order), or null
 export async function getTestLayout(testId: string, seed: string | null): Promise<QuestionLayout[] | null> {
   const test = await prisma.mcqTest.findFirst({
-    where: { id: testId, isPublished: true },
+    where: { id: testId, isPublished: true, ...visibleTestWhere() },
     select: {
       shuffleQuestions: true,
       questions: {

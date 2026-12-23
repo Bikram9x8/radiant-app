@@ -6,6 +6,7 @@ import { IconCheck, IconClockHour4, IconLayoutGrid, IconX } from "@tabler/icons-
 import type { PublicQuestion, ReviewQuestion } from "@/lib/mcq";
 import { MCQ_OPTIONS, type McqOptionKey } from "@/lib/mcq-shared";
 import { withReturnTo } from "@/lib/return-to";
+import { bandFor, type Band } from "@/lib/tests/bands";
 import {
   errorText,
   focusRing,
@@ -17,8 +18,6 @@ import {
 
 type TestInfo = { id: string; title: string; description: string | null; timeLimitMin: number | null };
 type Layout = { id: string; options: string }[];
-/** Score bands shown with the result (aptitude practice), from the highest minimum down */
-export type Band = { min: number; label: string };
 
 const IDENTITY = MCQ_OPTIONS.join("");
 const validOrder = (o: unknown): o is string => typeof o === "string" && o.length === 4 && [...o].sort().join("") === IDENTITY;
@@ -50,12 +49,6 @@ type Result = {
   review: ReviewQuestion[];
 };
 
-// The band for a score: bands are set for 10 questions (e.g. 8–10 Strong), so other totals are scaled to 10
-function bandFor(bands: Band[], score: number, total: number): string {
-  const out10 = total === 10 ? score : Math.round((score / total) * 10);
-  return (bands.find((b) => out10 >= b.min) ?? bands[bands.length - 1]).label;
-}
-
 // mm:ss, or h:mm:ss for long tests
 function clock(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -78,12 +71,15 @@ export default function TestRunner({
   chapter,
   viewer,
   bands,
+  bandsOutOf = 10,
 }: {
   test: TestInfo;
   questions: PublicQuestion[];
   chapter: { label: string; path: string } | null;
   viewer: Viewer;
   bands?: Band[];
+  /** The number of questions the bands are set for (aptitude practice 10, class tests 30) */
+  bandsOutOf?: number;
 }) {
   const [phase, setPhase] = useState<"intro" | "running" | "result">("intro");
   const [index, setIndex] = useState(0);
@@ -332,7 +328,7 @@ export default function TestRunner({
           </p>
           {bands && result.total > 0 && (
             <p className="mt-3 inline-flex rounded-full bg-white px-3 py-1.5 font-semibold text-ink">
-              {bandFor(bands, result.score, result.total)}
+              {bandFor(bands, result.score, result.total, bandsOutOf)}
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">

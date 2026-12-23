@@ -1,7 +1,7 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
-import { SHOW_PERSONALITY, SHOW_STREAM_SELECTOR, SHOW_STUDY_HABITS } from "@/lib/tests/switches";
+import { SHOW_CLASS_TESTS, SHOW_PERSONALITY, SHOW_STREAM_SELECTOR, SHOW_STUDY_HABITS } from "@/lib/tests/switches";
 
 export default withAuth(
   function middleware(req) {
@@ -44,6 +44,8 @@ export default withAuth(
         if (path === "/tests/stream-selector" || path.startsWith("/tests/stream-selector/")) return !SHOW_STREAM_SELECTOR || !!token;
         if (path === "/tests/personality" || path.startsWith("/tests/personality/")) return !SHOW_PERSONALITY || !!token;
         if (path === "/tests/study-habits" || path.startsWith("/tests/study-habits/")) return !SHOW_STUDY_HABITS || !!token;
+        // The class personality pages (/tests/class/<band>/personality…) the same way; the class page itself is public
+        if (/^\/tests\/class\/[^/]+\/personality(\/|$)/.test(path)) return !SHOW_CLASS_TESTS || !!token;
         return !!token;
       },
     },
@@ -68,5 +70,7 @@ export const config = {
     "/tests/personality/:path*",
     "/tests/study-habits",
     "/tests/study-habits/:path*",
+    "/tests/class/:band/personality",
+    "/tests/class/:band/personality/:path*",
   ],
 };

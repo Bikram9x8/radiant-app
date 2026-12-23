@@ -17,6 +17,13 @@ export const SHOW_STUDY_HABITS = process.env.NEXT_PUBLIC_SHOW_STUDY_HABITS === "
 // are ordinary practice tests at /tests/<id> (published = public, like every practice test).
 export const SHOW_APTITUDE = process.env.NEXT_PUBLIC_SHOW_APTITUDE === "true";
 
+// The class-wise tests for Class 5–6, 7–8 and 9–10 (the hub's class picker, /tests/class/*, and the class aptitude
+// and reasoning practice tests at /tests/<id>). PAID: OFF unless explicitly "true", and it must stay off until the
+// payment check exists (founder, 23 Dec 2026): never set it in env files or on Vercel before then. While off, the
+// picker is not shown, /tests/class/* returns 404, and the class MCQ tests can't be opened, started or submitted
+// even if one is published by mistake (lib/tests/class-tests/server.ts).
+export const SHOW_CLASS_TESTS = process.env.NEXT_PUBLIC_SHOW_CLASS_TESTS === "true";
+
 // Saving results of the /tests tests to the database (TestAttempt, ParentConsent). Server only, OFF unless
 // explicitly "true". Keep it off until the add_test_attempts migration has been applied: with it off, results are
 // shown but never saved, and nothing reads or writes those tables.
