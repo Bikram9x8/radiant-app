@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { hubTests } from "@/lib/tests/catalog";
+import { SHOW_CLASS_TESTS } from "@/lib/tests/switches";
+import { CLASS_BANDS } from "@/lib/tests/class-tests/shared";
+import { classPersonalityPath, classPersonalitySlug, classPersonalityTitle } from "@/lib/tests/class-personality/content";
 import { myTestAttempts, testsSavingOn, type MyAttempt } from "@/lib/tests/server";
 import { lastAttempt, savingOn as careerSavingOn } from "@/lib/career-test/server";
 import DeleteAttempt from "./DeleteAttempt";
@@ -17,7 +20,15 @@ const fmt = (iso: string) =>
 type Row = { id: string; kind: "test" | "career"; name: string; date: string; href: string | null };
 
 export default async function MyTestsCard({ userId }: { userId: string }) {
-  const tests = hubTests();
+  // The hub's tests, plus the class personality tests (linked only while the class tests are open)
+  const tests = [
+    ...hubTests(),
+    ...CLASS_BANDS.map((b) => ({
+      slug: classPersonalitySlug(b),
+      title: classPersonalityTitle(b),
+      href: SHOW_CLASS_TESTS ? classPersonalityPath(b) : null,
+    })),
+  ];
   let attempts: MyAttempt[] = [];
   let career = null;
   try {

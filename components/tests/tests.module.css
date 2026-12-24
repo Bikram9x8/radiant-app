@@ -415,3 +415,16 @@
     box-shadow: none;
   }
 }
+
+/* Class picker links (hub and class pages): the career test's .choice chip, as a link */
+.classChip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.classChip[aria-current="page"] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #ffffff;
+}

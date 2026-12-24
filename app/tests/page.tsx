@@ -5,6 +5,8 @@ import { hubTests } from "@/lib/tests/catalog";
 import { publishedAptitudeTests } from "@/lib/tests/aptitude";
 import { breadcrumbList, itemList, orgRef, webPage, type Crumb } from "@/lib/structured-data";
 import JsonLd from "@/components/JsonLd";
+import ClassPicker from "@/components/tests/ClassPicker";
+import { SHOW_CLASS_TESTS } from "@/lib/tests/switches";
 import s from "@/components/career-test/career.module.css";
 import t from "@/components/tests/tests.module.css";
 
@@ -81,6 +83,8 @@ export default async function TestsHub() {
           ))}
         </ul>
 
+        {/* The class tests (Class 5–10): only while their switch is on (off until payments exist) */}
+        {SHOW_CLASS_TESTS && <ClassPicker />}
         <div className={`${s.card} ${t.practice}`}>
           <div>
             <h2>Looking for practice tests?</h2>

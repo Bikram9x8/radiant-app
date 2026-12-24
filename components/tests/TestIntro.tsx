@@ -18,7 +18,9 @@ export default function TestIntro({
   path,
   name,
   levels,
+  defaultLevel = "",
   ages,
+  ageHelp,
   pill,
   title,
   lead,
@@ -31,8 +33,12 @@ export default function TestIntro({
   /** Short name for the breadcrumb */
   name: string;
   levels: [string, string][];
+  /** A level chosen from the start (the class tests: the page's class group) */
+  defaultLevel?: string;
   /** Ages offered; the last one reads "… or older" */
   ages: number[];
+  /** The help line under the age (default: the under-18 line) */
+  ageHelp?: string;
   pill: string;
   title: ReactNode;
   lead: ReactNode;
@@ -45,7 +51,7 @@ export default function TestIntro({
   const router = useRouter();
   const progress = useTestProgress(def);
   const owner = useOwner();
-  const [level, setLevel] = useState("");
+  const [level, setLevel] = useState(defaultLevel);
   const [age, setAge] = useState("");
   const [err, setErr] = useState({ level: false, age: false });
   const id = def.slug;
@@ -162,7 +168,7 @@ export default function TestIntro({
                 </p>
               ) : (
                 <p className={s.status} id={`${id}-age-help`}>
-                  Under 18? You can take the test and see your result; a parent agrees once before results are saved.
+                  {ageHelp ?? "Under 18? You can take the test and see your result; a parent agrees once before results are saved."}
                 </p>
               )}
             </div>

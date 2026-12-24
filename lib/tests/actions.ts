@@ -15,6 +15,8 @@ import { validAnswers } from "./engine";
 import { SAVABLE } from "./registry";
 import { consentOnFile, nextTestSaveAllowed, testsSavingOn } from "./server";
 import { savingOn as careerSavingOn } from "@/lib/career-test/server";
+import { classTestsOpen } from "./class-tests/server";
+import { cleanPhone, hasVerifiedParentConsent, recordParentConsent } from "./parent-consent";
 
 export type TestSaveInput = {
   test: unknown;
@@ -30,13 +32,6 @@ export type TestSaveResult =
   | { ok: false; reason: "disabled" | "login" | "invalid" | "consent" | "error" }
   | { ok: false; reason: "too-soon"; retakeAfter: string };
 
-/** An Indian mobile number: 10 digits starting 6–9, with an optional +91 / 0 in front */
-function cleanPhone(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const digits = raw.replace(/[\s()-]/g, "").replace(/^(\+91|0091|0)/, "");
-  return /^[6-9]\d{9}$/.test(digits) ? digits : null;
-}
-
 export async function saveTestAttempt(input: TestSaveInput): Promise<TestSaveResult> {
   if (!testsSavingOn()) return { ok: false, reason: "disabled" };
   try {
@@ -45,11 +40,33 @@ export async function saveTestAttempt(input: TestSaveInput): Promise<TestSaveRes
     if (!userId) return { ok: false, reason: "login" };
 
     const t = typeof input.test === "string" ? SAVABLE[input.test] : undefined;
-    if (!t) return { ok: false, reason: "invalid" };
+    if (!t || (t.classTest && !classTestsOpen())) return { ok: false, reason: "invalid" };
     const answers = validAnswers(t.def, input.answers);
     const level = typeof input.level === "string" && t.levels.includes(input.level) ? input.level : null;
-    const age = Number.isInteger(input.age) && (input.age as number) >= 10 && (input.age as number) <= 99 ? (input.age as number) : null;
+    // Class tests (Class 5–10): ages 9–16. Every other test: 10–99, as before.
+    const [minAge, maxAge] = t.classTest ? [t.classTest.minAge, t.classTest.maxAge] : [10, 99];
+    const age = Number.isInteger(input.age) && (input.age as number) >= minAge && (input.age as number) <= maxAge ? (input.age as number) : null;
     if (!answers || !level || age === null) return { ok: false, reason: "invalid" };
+
+    // Class tests: every user is a minor, so a parent's consent is always needed. The check is ONE function
+    // (lib/tests/parent-consent.ts), so a later parent OTP changes nothing here.
+    if (t.classTest) {
+      const wait = await nextTestSaveAllowed(userId, t.def.slug);
+      if (wait) return { ok: false, reason: "too-soon", retakeAfter: wait.toISOString() };
+      if (!(await hasVerifiedParentConsent(userId))) {
+        const phone = cleanPhone(input.parentPhone);
+        if (input.parentConsent !== true || !phone) return { ok: false, reason: "consent" };
+        await recordParentConsent(userId, phone, t.def.slug);
+        if (!(await hasVerifiedParentConsent(userId))) return { ok: false, reason: "consent" };
+      }
+      const scores = JSON.parse(JSON.stringify(t.score(answers)));
+      const saved = await prisma.testAttempt.create({
+        data: { userId, testSlug: t.def.slug, version: t.def.version, level, age, answers, scores, consentAt: new Date() },
+        select: { createdAt: true },
+      });
+      revalidatePath("/dashboard");
+      return { ok: true, savedAt: saved.createdAt.toISOString() };
+    }
 
     // Under 18: a parent's consent on file, or given now (tick + phone), before anything is saved
     const minor = age < 18;
