@@ -100,11 +100,13 @@ export function computeResult(answers: Answers, level: LevelKey) {
 
 // ---------- Links from a direction card to real portal pages ----------
 // A card links only to pages that exist right now: "colleges for <course>" when a VERIFIED college offers
-// that course (/colleges?course=<id>), and an exam page when one exists (/colleges/exam/<slug>).
+// that course (/colleges?course=<id>, or the B.Sc. Nursing page for nursing), and an exam page when one exists
+// (/colleges/exam/<slug>).
 // Otherwise the card has no link (never a dead link).
 
 /** Course ids on the portal that a DIR course name stands for */
 const COURSE_MATCH: [RegExp, string, string][] = [
+  [/B\.Sc\.? Nursing/, "bsc-nursing", "B.Sc. Nursing"],
   [/B\.Tech CSE/, "btech-cse", "B.Tech CSE"],
   [/\bBCA\b/, "bca", "BCA"],
   [/\bMBA\b/, "mba", "MBA"],
@@ -119,12 +121,17 @@ const EXAM_MATCH: [RegExp, string, string][] = [
 
 export type DirectionLink = { href: string; label: string };
 
-/** Links for what the card SHOWS (its items and its exams line), limited to pages that exist */
-export function directionLinks(dir: Direction, available: { courses: string[]; exams: string[] }): DirectionLink[] {
+/** Links for what the card SHOWS (its items and its exams line), limited to pages that exist. `nursingPath` = the B.Sc. Nursing page */
+export function directionLinks(
+  dir: Direction,
+  available: { courses: string[]; exams: string[] },
+  nursingPath: string,
+): DirectionLink[] {
   const text = [...dir.items, dir.exams ?? ""].join(" · ");
   const links: DirectionLink[] = [];
   for (const [re, id, name] of COURSE_MATCH)
-    if (re.test(text) && available.courses.includes(id)) links.push({ href: `/colleges?course=${id}`, label: `Colleges for ${name}` });
+    if (re.test(text) && available.courses.includes(id))
+      links.push({ href: id === "bsc-nursing" ? nursingPath : `/colleges?course=${id}`, label: `Colleges for ${name}` });
   for (const [re, slug, name] of EXAM_MATCH)
     if (re.test(text) && available.exams.includes(slug)) links.push({ href: `/colleges/exam/${slug}`, label: `Colleges that accept ${name}` });
   return links;
@@ -157,7 +164,8 @@ export const ENJOY: Record<TypeKey, string> = {
   C: "organising information and keeping things in order",
 };
 
-/** The one-paragraph summary under the heading and at the top of the printed report */
+/** The one-paragraph summary under the heading and at the top of the printed report. The directions come from the
+ *  interest scores only (directionsFor), so it never says that they match the reasoning scores too. */
 export function summaryText(r: ReturnType<typeof computeResult>) {
   const strong = AREA_ORDER.filter((a) => r.aptitude[a] >= 4).map((a) => AREAS[a].n.toLowerCase());
   return (
@@ -165,6 +173,6 @@ export function summaryText(r: ReturnType<typeof computeResult>) {
     (strong.length
       ? `Your strongest reasoning areas are ${strong.join(", ")}.`
       : "Keep practising your reasoning skills; they get stronger quickly with practice.") +
-    " Below are directions that fit both."
+    " The directions below come from your interests; your reasoning scores are shown separately."
   );
 }

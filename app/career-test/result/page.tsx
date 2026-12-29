@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SHOW_COLLEGES } from "@/lib/features";
 import { SITE_URL } from "@/lib/site";
+import { NURSING_PATH } from "@/lib/colleges/nursing";
 import type { LevelKey } from "@/lib/career-test/data";
 import Result, { type Available, type SavedView } from "@/components/career-test/Result";
 import { getServerSession } from "next-auth/next";
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<{ sample?: string | string[]; level?: string | string[]; saved?: string | string[] }> };
 
-// Pages a direction card may link to: colleges filtered by a course that a VERIFIED college offers, and
-// exam pages that exist. Read-only; nothing is linked while Colleges is switched off.
+// Pages a direction card may link to: colleges filtered by a course that a VERIFIED college offers (the
+// B.Sc. Nursing page for nursing), and exam pages that exist. Read-only; nothing is linked while Colleges is switched off.
 async function availablePages(): Promise<Available> {
   if (!SHOW_COLLEGES) return { courses: [], exams: [] };
   const { verifiedColleges } = await import("@/lib/colleges/data");
@@ -52,6 +53,7 @@ export default async function ResultPage({ searchParams }: Props) {
       sample={sample}
       sampleLevel={level}
       available={await availablePages()}
+      nursingPath={NURSING_PATH}
       siteUrl={SITE_URL}
       saveEnabled={savingOn()}
       saved={saved}
