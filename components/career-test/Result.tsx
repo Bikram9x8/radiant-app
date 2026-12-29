@@ -49,6 +49,7 @@ export default function Result({
   sample,
   sampleLevel,
   available,
+  nursingPath,
   siteUrl,
   saveEnabled = false,
   saved = null,
@@ -58,6 +59,8 @@ export default function Result({
   sample: boolean;
   sampleLevel: LevelKey;
   available: Available;
+  /** The B.Sc. Nursing colleges page */
+  nursingPath: string;
   /** Public address of the site, for the links written out in the printed report */
   siteUrl: string;
   /** Saving to the account is switched on (CAREER_TEST_SAVE) */
@@ -240,7 +243,7 @@ export default function Result({
         </h2>
         <ul className={s.dirs}>
           {r.directions.map((d) => {
-            const links = directionLinks(d, available);
+            const links = directionLinks(d, available, nursingPath);
             return (
               <li
                 key={d.type}
@@ -319,6 +322,7 @@ export default function Result({
         summary={summaryText(r)}
         sample={sample}
         available={available}
+        nursingPath={nursingPath}
         siteUrl={siteUrl}
         disclaimer={DISCLAIMER}
       />

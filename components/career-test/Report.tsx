@@ -13,6 +13,7 @@ export default function Report({
   summary,
   sample,
   available,
+  nursingPath,
   siteUrl,
   disclaimer,
 }: {
@@ -22,6 +23,7 @@ export default function Report({
   summary: string;
   sample: boolean;
   available: Available;
+  nursingPath: string;
   siteUrl: string;
   disclaimer: string;
 }) {
@@ -105,7 +107,7 @@ export default function Report({
         <h2 className={s.h2}>3. Directions to explore</h2>
         <div className={s.dirs}>
           {r.directions.map((d) => {
-            const links = directionLinks(d, available);
+            const links = directionLinks(d, available, nursingPath);
             return (
               <div key={d.type} className={s.dir} style={{ borderTopColor: d.color }}>
                 <p className={s.dirType}>{d.label}</p>

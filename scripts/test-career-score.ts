@@ -110,15 +110,29 @@ check("directions per level", () => {
   assert.deepEqual(dg[0].items, ["Research and M.Sc", "Data and lab roles", "Healthcare"]);
 });
 
+const NURSING = "/colleges/course/bsc-nursing";
+
 check("links only to pages that exist", () => {
   const [inv] = directionsFor("11-12", ["I", "S", "R", "A", "E", "C"]);
-  assert.deepEqual(directionLinks(inv, { courses: [], exams: [] }), []);
+  assert.deepEqual(directionLinks(inv, { courses: [], exams: [] }, NURSING), []);
   assert.deepEqual(
-    directionLinks(inv, { courses: ["bca", "btech-cse", "mba"], exams: ["jee-main", "cuet-ug", "cat"] }).map((l) => l.href),
+    directionLinks(inv, { courses: ["bca", "btech-cse", "mba"], exams: ["jee-main", "cuet-ug", "cat"] }, NURSING).map((l) => l.href),
     ["/colleges?course=btech-cse", "/colleges?course=bca", "/colleges/exam/jee-main", "/colleges/exam/cuet-ug"],
   );
   const [ent] = directionsFor("grad", ["E", "I", "S", "R", "A", "C"]);
-  assert.deepEqual(directionLinks(ent, { courses: ["mba"], exams: ["cat"] }).map((l) => l.href), ["/colleges?course=mba", "/colleges/exam/cat"]);
+  assert.deepEqual(directionLinks(ent, { courses: ["mba"], exams: ["cat"] }, NURSING).map((l) => l.href), ["/colleges?course=mba", "/colleges/exam/cat"]);
+});
+
+check("B.Sc Nursing links to the nursing page, only when the card names it and a verified college offers it", () => {
+  const available = { courses: ["bca", "bsc-nursing", "btech-cse", "mba"], exams: ["neet-ug"] };
+  const nursingLinks = (level: LevelKey, type: TypeKey, courses = available.courses) =>
+    directionLinks(directionsFor(level, [type])[0], { ...available, courses }, NURSING).filter((l) => /nursing/i.test(l.label + l.href));
+  for (const level of ["9-10", "11-12"] as const)
+    for (const type of ["S", "I"] as const)
+      assert.deepEqual(nursingLinks(level, type), [{ href: NURSING, label: "Colleges for B.Sc. Nursing" }]);
+  assert.deepEqual(nursingLinks("11-12", "S", ["bca", "btech-cse", "mba"]), []);
+  assert.deepEqual(nursingLinks("11-12", "R"), []);
+  assert.deepEqual(nursingLinks("grad", "S"), []);
 });
 
 check("answer validation", () => {
@@ -138,7 +152,7 @@ check("summary sentence", () => {
   const r = computeResult(sampleAnswers("11-12"), "11-12"); // Social – Investigative; numerical, logical, verbal 4/5
   assert.equal(
     summaryText(r),
-    "You enjoy helping and teaching people, and researching and solving problems. Your strongest reasoning areas are numerical, logical, verbal. Below are directions that fit both.",
+    "You enjoy helping and teaching people, and researching and solving problems. Your strongest reasoning areas are numerical, logical, verbal. The directions below come from your interests; your reasoning scores are shown separately.",
   );
   const es = { ...r, order: ["E", "S", "A", "C", "I", "R"] as typeof r.order, aptitude: { N: 1, L: 1, V: 0, S: 0 } };
   assert.ok(summaryText(es).startsWith("You enjoy leading and persuading people, and helping and teaching people. Keep practising"));
