@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { IconCheck } from "@tabler/icons-react";
-import AuthLink from "@/components/auth/AuthLink";
 import { SHOW_SCHOOL } from "@/lib/features";
 
 // Shared look for the login and signup pages (Phase 2 calm style): tinted illustration panel on
@@ -12,7 +11,7 @@ import { SHOW_SCHOOL } from "@/lib/features";
 export const authPanels = {
   login: {
     background: "var(--tint-teal)",
-    heading: "Learn, practise and find internships — all in one place.",
+    heading: "Find colleges, check entrance exams and take the free career test.",
     benefits: [
       // No "Class 12" while School Education is switched off (lib/features.ts)
       SHOW_SCHOOL ? "Free Class 12 and entrance exam practice tests" : "Free entrance exam practice tests",
@@ -87,37 +86,6 @@ export function AuthBenefits({ variant, className }: { variant: "login" | "signu
         </li>
       ))}
     </ul>
-  );
-}
-
-// Student / Company switch for the signup pages. Each option is a real link
-// to its own page; the current one is highlighted and marked aria-current.
-export function SignupSwitch({ current }: { current: "student" | "company" }) {
-  const options = [
-    { key: "student", label: "Student", href: "/signup" },
-    { key: "company", label: "Company", href: "/signup/company" },
-  ] as const;
-
-  return (
-    <nav aria-label="Account type" className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-[#f1f5f9] p-1">
-      {options.map((o) => {
-        const active = o.key === current;
-        return (
-          <AuthLink
-            key={o.key}
-            href={o.href}
-            aria-current={active ? "page" : undefined}
-            className={`flex min-h-[44px] items-center justify-center rounded-full text-sm font-bold ${
-              active
-                ? "bg-white text-ink shadow-soft"
-                : "text-muted hover:text-teal-dark"
-            }`}
-          >
-            {o.label}
-          </AuthLink>
-        );
-      })}
-    </nav>
   );
 }
 

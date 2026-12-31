@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { allPosts } from "@/lib/blog";
 import { verifiedCountries, verifiedExams, verifiedScholarships } from "@/lib/abroad";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_SCHOOL, SHOW_UPDATES } from "@/lib/features";
+import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 import { absoluteUrl, SITE_URL } from "@/lib/site";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -79,8 +80,7 @@ async function updatesEntry(page: (path: string, lastModified?: string) => Entry
 // sitemap.xml: public pages only. Pages behind a switch are listed only while it is on
 // (Study Abroad while SHOW_ABROAD is on; School pages never while SHOW_SCHOOL is off;
 // Colleges, the Exams hub, each VERIFIED college page and the exam pages only while SHOW_COLLEGES is on;
-// /updates only while SHOW_UPDATES is on). The career test is not listed: it needs a login, so a crawler
-// only reaches the login page. <lastmod> is a real checked/updated date, never the build time; pages without
+// /updates only while SHOW_UPDATES is on). The career test intro is listed only while it is on. <lastmod> is a real checked/updated date, never the build time; pages without
 // one (the homepage, practice tests, contact) have no <lastmod>.
 // About 30 URLs today: split into a sitemap index (generateSitemaps) once it nears 1,000.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -103,8 +103,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return checkSitemap([
     page("/"),
     page("/opportunities"),
-    // The tests hub (public; the tests themselves need a login, so they are not listed)
+    // The tests hub and the career test intro (public; the other tests need a login, so they are not listed)
     page("/tests"),
+    ...(SHOW_CAREER_TEST ? [page("/career-test")] : []),
     ...(SHOW_SCHOOL ? [page("/school")] : []),
     ...(SHOW_ABROAD
       ? [

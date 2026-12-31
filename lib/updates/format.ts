@@ -37,6 +37,18 @@ export function deadlineLabel(deadline: string | null) {
   return `Deadline ${d} ${MONTHS[m - 1]}${y === Number(todayIst().slice(0, 4)) ? "" : ` ${y}`}`;
 }
 
+// Words that mark an item for people who already have (or are finishing) a degree
+const POSTGRAD = /\b(ph\.?\s?d|doctora(l|te)|post-?doc\w*|master['’]?s?|m\.?\s?sc|m\.?\s?tech|m\.?\s?phil|m[12]|post-?graduates?|pg|research (internship|fellow\w*|associate|position))\b/i;
+
+/**
+ * Whether an item suits the homepage, which is for school and UG students: no PhD, MS or research posts.
+ * /updates lists every open item.
+ */
+export function forSchoolOrUg(u: Pick<UpdateView, "type" | "title" | "forWho" | "oneLine">) {
+  if (u.type === "PhD" || u.type === "MS") return false;
+  return !POSTGRAD.test([u.title, u.forWho, u.oneLine].filter(Boolean).join(" · "));
+}
+
 /** Days left until the deadline (0 = today), or null */
 export function daysLeft(deadline: string | null) {
   if (!deadline) return null;

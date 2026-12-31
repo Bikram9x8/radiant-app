@@ -4,17 +4,17 @@ import { useEffect } from "react";
 import s from "./landing.module.css";
 import { usePrefersReducedMotion } from "@/components/brand/usePrefersReducedMotion";
 
-// Sections fade up once as they scroll into view. Only elements that start below the fold are
-// hidden (and only after hydration), so nothing on screen blinks, and without JavaScript or with
-// reduced motion everything is simply visible. The career block's highlight also starts on reveal.
+// Sections slide up a little, once, as they scroll into view. They are never hidden: only elements that start
+// below the fold move, and without JavaScript or with reduced motion nothing moves at all. The career block's highlight also starts on reveal.
 const TARGETS = [
   `.${s.section} > .${s.h2}`,
   `.${s.section} > .${s.headRow}`,
   `.${s.section} > .${s.lead}`,
   `.${s.paths} > li`,
+  `.${s.chipsTitle}`,
   `.${s.chips} > li`,
   `.${s.cgrid} > li`,
-  `.${s.band} .${s.h2}`,
+  `.${s.band} .${s.headRow}`,
   `.${s.band} .${s.lead}`,
   `.${s.exams} > li`,
   `.${s.recentGrid}`,
@@ -40,7 +40,7 @@ export default function RevealOnScroll() {
           const el = e.target as HTMLElement;
           el.classList.add(s.in);
           io.unobserve(el);
-          // When the fade-up is done, give the element its own transitions back (card hovers);
+          // When the slide is done, give the element its own transitions back (card hovers);
           // .in stays, because the career highlight is keyed on it
           window.setTimeout(() => {
             el.classList.remove(s.rv);

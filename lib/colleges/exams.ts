@@ -19,6 +19,25 @@ const SLUGS: Record<string, string> = {
   NATA: "nata",
 };
 
+// What each exam is for, in a few plain words (general knowledge, no dates, fees or numbers)
+const PURPOSE: Record<string, string> = {
+  "jee-main": "Engineering: B.Tech and B.E., after Class 12",
+  "jee-advanced": "B.Tech at the IITs, after JEE Main",
+  "neet-ug": "Medical courses such as MBBS and BDS, after Class 12",
+  "cuet-ug": "UG courses at central and other universities, after Class 12",
+  "cuet-pg": "PG courses at central and other universities, after graduation",
+  cat: "MBA and other management courses, after graduation",
+  mat: "MBA and other management courses, after graduation",
+  cmat: "MBA and other management courses, after graduation",
+  xat: "MBA and other management courses, after graduation",
+  clat: "Law at the National Law Universities",
+  gate: "M.Tech and other PG engineering courses",
+  nata: "Architecture: B.Arch, after Class 12",
+};
+
+/** What the exam is for, or null */
+export const examPurpose = (slug: string): string | null => PURPOSE[slug] ?? null;
+
 /** The exam page slug for an exam name, or null when it has no page */
 export const examSlug = (name: string): string | null => SLUGS[name] ?? null;
 

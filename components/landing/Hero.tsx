@@ -2,7 +2,6 @@ import Link from "next/link";
 import { IconSearch } from "@tabler/icons-react";
 import s from "./landing.module.css";
 import AdmissionPass from "./AdmissionPass";
-import Logo from "@/components/brand/Logo";
 import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_UPDATES } from "@/lib/features";
 
 // Hand-drawn underline under an accent word (drawDelay: start of its draw animation, when it differs
@@ -26,7 +25,7 @@ export function Accent({ children, coral = false }: { children: React.ReactNode;
 
 // Line 1 accent: "college." -> "course." -> "scholarship." -> "internship." -> "college.", once.
 // All words share one grid cell, so the width of the longest word is reserved (no layout jump).
-// Screen readers only hear the static "college."; the rotating words are hidden from them.
+// Decorative: the whole visual heading is hidden from screen readers, which read one plain sentence (see the h1).
 // Without motion (or before/after the run) only "college." shows. Timing: landing.module.css.
 const ROTATING = ["college.", "course.", "scholarship.", "internship.", "college."];
 
@@ -36,8 +35,7 @@ const ROTATING = ["college.", "course.", "scholarship.", "internship.", "college
 function LiveRotatingAccent() {
   return (
     <span className={s.ser}>
-      <span className="sr-only">college.</span>
-      <span className={s.rotWords} aria-hidden="true">
+      <span className={s.rotWords}>
         <span className={s.rotWord} data-step={0}>
           college.
           <Underline />
@@ -59,8 +57,7 @@ function RotatingAccent() {
   if (SHOW_COLLEGES) return <LiveRotatingAccent />;
   return (
     <span className={s.ser}>
-      <span className="sr-only">college.</span>
-      <span className={s.rotWords} aria-hidden="true">
+      <span className={s.rotWords}>
         {ROTATING.map((w, i) => (
           <span key={i} className={s.rotWord} data-step={i}>
             {w}
@@ -86,7 +83,7 @@ export function HeroSearch() {
         id="home-search"
         name="q"
         type="text"
-        placeholder={SHOW_COLLEGES ? "Search colleges, exams or tests" : "Search a test or topic"}
+        placeholder={SHOW_COLLEGES ? "Search colleges or exams" : "Search a test or topic"}
       />
       <button type="submit">Search</button>
     </form>
@@ -111,16 +108,19 @@ export default function Hero({ finder }: { finder?: React.ReactNode } = {}) {
       <span className={`${s.blob} ${s.blobB}`} aria-hidden="true" />
 
       <div className={s.heroText}>
-        <Logo variant="animated" className={s.heroLogo} />
         <h1 className={s.h1}>
-          <span className={s.line}>
-            Find your <RotatingAccent />
-          </span>
-          <span className={s.line}>
-            Crack the <Accent coral>entrance.</Accent>
-          </span>
-          <span className={s.line}>
-            Build your <Accent>career.</Accent>
+          {/* Read once, as one sentence; the animated lines are only for the eye */}
+          <span className="sr-only">Find your college, crack the entrance, build your career.</span>
+          <span className={s.lines} aria-hidden="true">
+            <span className={s.line}>
+              Find your <RotatingAccent />
+            </span>
+            <span className={s.line}>
+              Crack the <Accent coral>entrance.</Accent>
+            </span>
+            <span className={s.line}>
+              Build your <Accent>career.</Accent>
+            </span>
           </span>
         </h1>
         {SHOW_COLLEGES ? (
@@ -134,15 +134,11 @@ export default function Hero({ finder }: { finder?: React.ReactNode } = {}) {
           </p>
         )}
 
-        {/* With Colleges on, the buttons open the college list and the Exams hub (real content) instead of
-            the /higher hub, whose sections are still "Coming soon" */}
+        {/* With Colleges on: one main button, the college list, then the search box */}
         {SHOW_COLLEGES ? (
           <div className={`${s.cta} ${s.enter}`}>
             <Link href="/colleges" className={`${s.btn} ${s.pri}`}>
               Find a college
-            </Link>
-            <Link href="/exams" className={`${s.btn} ${s.out}`}>
-              Explore entrance exams
             </Link>
           </div>
         ) : (

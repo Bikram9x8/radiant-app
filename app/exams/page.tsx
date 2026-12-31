@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { SHOW_COLLEGES, SHOW_SCHOOL, SHOW_UPDATES } from "@/lib/features";
 import { verifiedColleges } from "@/lib/colleges/data";
-import { collegesForExam, examPath, examsInUse } from "@/lib/colleges/exams";
+import { collegesForExam, examPath, examPurpose, examsInUse } from "@/lib/colleges/exams";
 import { notSchoolWhere } from "@/lib/school-posts";
 import { endedTestWhere, entranceMeta, formatTestDate, postKindLabel, testPostWhere } from "@/lib/test-posts";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
@@ -58,6 +58,9 @@ export const metadata: Metadata = SHOW_COLLEGES
       openGraph: { type: "website", url: absoluteUrl("/exams"), title: TITLE, description: DESCRIPTION, siteName: SITE_NAME, locale: "en_IN" },
     }
   : {};
+
+// A count is shown from this many colleges; below it the card says the list is growing
+const COUNT_FROM = 5;
 
 // How many open tests the hub lists (the Tests page has them all)
 const TESTS_SHOWN = 6;
@@ -138,8 +141,9 @@ export default async function ExamsPage() {
                 <li key={e.slug}>
                   <Link className={s.exam} href={examPath(e.slug)}>
                     <h3 className={s.examName}>{e.name}</h3>
+                    {examPurpose(e.slug) && <p className={s.examFor}>{examPurpose(e.slug)}</p>}
                     <p className={s.examCount}>
-                      {e.colleges} checked {e.colleges === 1 ? "college accepts" : "colleges accept"} it
+                      {e.colleges >= COUNT_FROM ? `${e.colleges} checked colleges` : "College list growing"}
                     </p>
                     <span className={s.examGo} aria-hidden="true">
                       See colleges →

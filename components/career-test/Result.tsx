@@ -18,13 +18,17 @@ import {
   summaryText,
   type Answers,
 } from "@/lib/career-test/score";
-import { useProgress, writeProgress } from "@/lib/career-test/progress";
+import { GUEST, useProgress, writeProgress } from "@/lib/career-test/progress";
+import { withReturnTo } from "@/lib/return-to";
+import GuestClaim from "./GuestClaim";
 import Report from "./Report";
 import SaveBox from "./SaveBox";
 import s from "./career.module.css";
 
 export const DISCLAIMER =
   "These are directions to explore, not a final answer. Talk them over with your parents, teachers or a UrNextMove counsellor.";
+
+const RESULT_PATH = "/career-test/result";
 
 const LEVEL_COLOR = {
   Strong: "#047857",
@@ -100,6 +104,7 @@ export default function Result({
               ? `You are on question ${progress.qi + 1} of 50. Finish the test to see your result.`
               : "Take the career test to see your interest type, strengths and directions."}
           </p>
+          <GuestClaim />
           <div className={s.btnRow}>
             <Link
               href={
@@ -307,8 +312,30 @@ export default function Result({
           )}
         </div>
         {/* Saving to the account: only a test just finished on this device, and only while saving is on */}
-        {saveEnabled && !sample && !saved && progress && progress.finishedAt && (
+        {saveEnabled && !sample && !saved && progress && progress.finishedAt && progress.owner !== GUEST && (
           <SaveBox progress={progress} accountHasResult={accountHasResult} />
+        )}
+        {/* Taken without logging in: nothing is stored on our side. After signing up and logging in the student
+            comes back here, confirms the result is theirs (GuestClaim), and the usual saving rules apply */}
+        {!sample && !saved && progress?.finishedAt && progress.owner === GUEST && (
+          <div className={`${s.card} ${s.consent}`}>
+            <h2 className={s.boxTitle}>{saveEnabled ? "Keep this result" : "This result is only on this device"}</h2>
+            <p className={s.muted} style={{ margin: "0 0 14px" }}>
+              Your result is only in this browser and has not been sent to us. On a shared device, the next person can
+              see it until someone presses &ldquo;Retake&rdquo;.
+              {saveEnabled && " With a free account you can save it and see it on any device. If you are under 18, a parent or guardian must agree first."}
+            </p>
+            {saveEnabled && (
+              <div className={s.btnRow}>
+                <Link href={withReturnTo("/signup", RESULT_PATH)} className={`${s.btn} ${s.btnMain}`}>
+                  Sign up free to save this result
+                </Link>
+                <Link href={withReturnTo("/login", RESULT_PATH)} className={`${s.btn} ${s.btnQuiet}`}>
+                  I have an account
+                </Link>
+              </div>
+            )}
+          </div>
         )}
 
         <p className={s.small}>

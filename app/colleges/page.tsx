@@ -6,6 +6,7 @@ import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { examPath, examsInUse } from "@/lib/colleges/exams";
 import { parseCompare } from "@/lib/colleges/compare";
 import { courseGroups } from "@/lib/colleges/courses";
+import { QUERY_MAX } from "@/lib/colleges/finder";
 import Link from "next/link";
 import CollegeFinder from "@/components/colleges/CollegeFinder";
 import JsonLd from "@/components/JsonLd";
@@ -31,18 +32,19 @@ export const metadata: Metadata = SHOW_COLLEGES
   : {};
 
 type Props = {
-  searchParams: Promise<{ state?: string | string[]; compare?: string | string[]; course?: string | string[]; exam?: string | string[] }>;
+  searchParams: Promise<{ state?: string | string[]; compare?: string | string[]; course?: string | string[]; exam?: string | string[]; q?: string | string[] }>;
 };
 
 // College list (radiant-design/college-pages.html, "finder" view): VERIFIED colleges only,
-// filtered by state, type, stream and level in the browser.
+// searched by name, filtered and sorted in the browser, 20 at a time.
 export default async function CollegesPage({ searchParams }: Props) {
   if (!SHOW_COLLEGES) notFound(); // also checked in the layout; this keeps the database untouched
   const colleges = await verifiedColleges();
   // ?state= (from the college page breadcrumb) preselects that state, if a verified college has it
   const sp = await searchParams;
-  const q = sp.state;
-  const state = typeof q === "string" && colleges.some((c) => c.state === q) ? q : "";
+  const state = typeof sp.state === "string" && colleges.some((c) => c.state === sp.state) ? sp.state : "";
+  // ?q=: the name search
+  const query = typeof sp.q === "string" ? sp.q.trim().slice(0, QUERY_MAX) : "";
   // ?compare= (picked on this page, or "Add to compare" on a college page): verified colleges only
   const compare = parseCompare(sp.compare).filter((slug) => colleges.some((c) => c.slug === slug));
   const exams = examsInUse(colleges);
@@ -67,9 +69,8 @@ export default async function CollegesPage({ searchParams }: Props) {
           Colleges <span className={s.ser}>checked at the source</span>
         </h1>
         <p className={s.lead}>
-          Courses, eligibility, entrance exams and fees for each college, taken from official pages only. Every fact
-          shows where it comes from and when we checked it. Anything we could not confirm says &ldquo;Not available
-          yet&rdquo;.
+          Courses, eligibility, entrance exams and fees for each college, taken from official pages only. Open
+          &ldquo;Sources&rdquo; on a college to see where each fact comes from and when we checked it.
         </p>
         {exams.length > 0 && (
           <nav aria-label="By entrance exam" className={s.examRow}>
@@ -82,7 +83,7 @@ export default async function CollegesPage({ searchParams }: Props) {
           </nav>
         )}
       </div>
-      <CollegeFinder colleges={colleges} initialState={state} initialCompare={compare} initialCourse={course} initialExam={exam} />
+      <CollegeFinder colleges={colleges} initialState={state} initialCompare={compare} initialCourse={course} initialExam={exam} initialQuery={query} />
     </div>
   );
 }

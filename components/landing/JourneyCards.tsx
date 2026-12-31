@@ -1,6 +1,5 @@
 import Link from "next/link";
 import s from "./landing.module.css";
-import { SHOW_ABROAD, SHOW_COLLEGES, SHOW_UPDATES } from "@/lib/features";
 import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 
 const HE = "/courses/higher-education/after-12th";
@@ -60,6 +59,7 @@ const ABROAD_PATH = {
   href: "/abroad",
 } as const;
 
+// On the homepage only while Colleges is switched off (with it on, the homepage goes straight to its real sections).
 // href: null = not built yet, shown with "Coming soon" and no link
 const PATHS: { title: string; text: string; tint: string; icon: keyof typeof ICONS; href: string | null }[] = [
   { title: "Colleges & courses", text: "Courses and options after Class 12. College search is coming soon.", tint: "var(--tint-teal)", icon: "college", href: "/higher" },
@@ -70,32 +70,12 @@ const PATHS: { title: string; text: string; tint: string; icon: keyof typeof ICO
   { title: "Free career test", text: "Find the career and course that fits you.", tint: "var(--tint-peach)", icon: "test", href: null },
 ];
 
-// With SHOW_COLLEGES on, every card opens a page with real content, or says "Coming soon" without a link:
-// - Colleges & courses: the college list (instead of saying search is coming soon)
-// - Entrance exams: the Exams hub
-// - Scholarships: scholarships abroad (while Study abroad is on); the scholarship pages are still empty
-// - Internships: internships in Latest updates (while it is on); the internship pages are still empty
-// - Jobs & careers: still empty, so "Coming soon" with no link
-// With SHOW_COLLEGES off the cards stay exactly as they were.
-const LIVE_PATHS: typeof PATHS = [
-  { ...PATHS[0], text: "College pages with courses, fees, eligibility and entrance exams from official sources.", href: "/colleges" },
-  { ...PATHS[1], text: "Which colleges accept each exam, exam dates and practice tests.", href: "/exams" },
-  SHOW_ABROAD
-    ? { ...PATHS[2], text: "Scholarships to study abroad, each with its official page.", href: "/abroad/scholarships" }
-    : { ...PATHS[2], href: null },
-  SHOW_UPDATES
-    ? { ...PATHS[3], text: "Research internships and openings, each checked on its official page.", href: "/updates?type=Internship" }
-    : { ...PATHS[3], href: null },
-  { ...PATHS[4], href: null },
-  PATHS[5],
-];
-
 // The "Free career test" card opens /career-test while the career test is switched on ("Coming soon" while off)
 const withCareerTest = (list: typeof PATHS): typeof PATHS =>
   SHOW_CAREER_TEST ? list.map((p) => (p.icon === "test" ? { ...p, href: "/career-test" } : p)) : list;
 
 export default function JourneyCards({ abroad = false }: { abroad?: boolean }) {
-  const base = withCareerTest(SHOW_COLLEGES ? LIVE_PATHS : PATHS);
+  const base = withCareerTest(PATHS);
   const paths = abroad ? [...base, ABROAD_PATH] : base;
   return (
     <section className={`${s.wrap} ${s.section}`} aria-labelledby="home-journey">

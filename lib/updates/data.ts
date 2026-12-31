@@ -2,7 +2,7 @@
 // Draft and expired items never leave this file; internalNotes is omitted in the query itself.
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { todayIst, type UpdateView } from "./format";
+import { forSchoolOrUg, todayIst, type UpdateView } from "./format";
 
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
@@ -39,10 +39,9 @@ export async function openUpdates(): Promise<UpdateView[]> {
   return rows.map(toView);
 }
 
-/** Homepage panel: the first `take` items in the same order as /updates, and how many are open in all */
-export async function latestUpdates(take = 4): Promise<{ items: UpdateView[]; total: number }> {
-  const all = await openUpdates();
-  return { items: all.slice(0, take), total: all.length };
+/** Homepage: the first `take` items that suit school and UG students, in the same order as /updates ([] = none) */
+export async function homeUpdates(take = 3): Promise<UpdateView[]> {
+  return (await openUpdates()).filter(forSchoolOrUg).slice(0, take);
 }
 
 /** The same list as openUpdates(), cached for 5 minutes (for /updates, which stays dynamic because its

@@ -2,7 +2,8 @@
 import { SessionProvider } from "next-auth/react";
 import Navbar from "@/components/Navbar";
 import { ToastProvider } from "@/components/Toast";
-import PageTransition from "@/components/PageTransition";
+import SkipLink from "@/components/SkipLink";
+import PageContent from "@/components/PageContent";
 
 export default function Providers({
   children,
@@ -14,8 +15,9 @@ export default function Providers({
   return (
     <SessionProvider>
       <ToastProvider>
+        <SkipLink />
         <Navbar />
-        <PageTransition>{children}</PageTransition>
+        <PageContent>{children}</PageContent>
         {modal}
       </ToastProvider>
     </SessionProvider>
