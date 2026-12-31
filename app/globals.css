@@ -179,10 +179,10 @@ button:not(:disabled):active {
   color: var(--accent);
 }
 
-/* ---------- Page-load animation: fade in + slight rise ---------- */
+/* ---------- Page-load animation: a slight rise (always fully visible) ---------- */
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(12px); }
+  to { transform: none; }
 }
 
 .fade-up {

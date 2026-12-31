@@ -1,25 +1,33 @@
+import Link from "next/link";
 import s from "./landing.module.css";
+import type { CollegeView } from "@/lib/colleges/types";
+import { courseGroups } from "@/lib/colleges/courses";
+import { NURSING_COURSE_ID, NURSING_PATH } from "@/lib/colleges/nursing";
 
-const COURSES = ["B.Tech", "MBBS", "BCA", "B.Com", "BBA", "B.Sc", "LLB", "B.Des", "B.Pharm", "Nursing"];
+const MAX = 6;
 
-// Course pages don't exist yet: the chips are plain labels (no links) under a "Coming soon" tag
-export default function CourseChips() {
+// Popular courses, under the college cards: only courses that checked colleges offer, those with the most
+// colleges first. Each chip opens a real page: the B.Sc. Nursing page, or the college list for that course.
+export default function CourseChips({ colleges }: { colleges: CollegeView[] }) {
+  const courses = courseGroups(colleges)
+    .map((g) => ({ ...g, count: colleges.filter((c) => c.courses.some((k) => k.courseId === g.id)).length }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, MAX);
+  if (courses.length === 0) return null;
   return (
-    <section className={`${s.wrap} ${s.section}`} aria-labelledby="home-courses">
-      <div className={s.headRow}>
-        <h2 id="home-courses" className={s.h2}>
-          Popular <span className={s.ser}>courses</span>
-        </h2>
-        <span className={`${s.tag} ${s.soon}`}>Course pages coming soon</span>
-      </div>
-      <p className={s.lead}>See which colleges offer them, the fees and the entrance exam you need.</p>
-      <ul className={s.chips}>
-        {COURSES.map((c) => (
-          <li key={c} className={s.chip}>
-            {c}
+    <>
+      <h3 className={`${s.h3} ${s.chipsTitle}`} id="home-courses">
+        Popular courses
+      </h3>
+      <ul className={s.chips} aria-labelledby="home-courses">
+        {courses.map((c) => (
+          <li key={c.id}>
+            <Link className={s.chip} href={c.id === NURSING_COURSE_ID ? NURSING_PATH : `/colleges?course=${c.id}`}>
+              {c.label}
+            </Link>
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }

@@ -3,7 +3,7 @@
 
 // The career test (/career-test: intro, the 50 questions and the result). OFF unless explicitly "true":
 // while off, every /career-test route returns 404, the homepage keeps its "Coming soon" career-test card
-// and section, and nothing is added to the sitemap. Login is required while it is on (middleware.ts).
+// and section, and nothing is added to the sitemap. While it is on, no login is needed to take it.
 export const SHOW_CAREER_TEST = process.env.NEXT_PUBLIC_SHOW_CAREER_TEST === "true";
 
 // Saving career test results to the database (CareerTestAttempt). Server only, OFF unless explicitly "true".

@@ -122,6 +122,12 @@ export default async function CollegePage({ params }: Props) {
     .join(", ");
   const crumbs = collegeCrumbs(c);
   const source = summarySource(c);
+  const courseSources = c.courses.flatMap((k) => [
+    { label: "Course details", src: k.src.course },
+    { label: "Fees", src: feeLines(k).length ? k.src.fee : null },
+    { label: "Eligibility", src: k.eligibility ? k.src.eligibility : null },
+    { label: "Entrance exams", src: k.entranceExams.length ? k.src.exams : null },
+  ]);
 
   return (
     <div className={`${s.page} flex-1`}>
@@ -179,15 +185,15 @@ export default async function CollegePage({ params }: Props) {
             </div>
           )}
           <div className={s.cact}>
+            {/* Opens the college list with this college already picked to compare */}
+            <Link className={`${s.btn} ${s.btnPri}`} href={`/colleges?compare=${c.slug}`}>
+              Add to compare
+            </Link>
             {c.officialWebsite && (
-              <a className={`${s.btn} ${s.btnPri}`} href={c.officialWebsite} target="_blank" rel="noopener noreferrer">
+              <a className={`${s.btn} ${s.btnOutDark}`} href={c.officialWebsite} target="_blank" rel="noopener noreferrer">
                 Official website<span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}
-            {/* Opens the college list with this college already picked to compare */}
-            <Link className={`${s.btn} ${s.btnOutDark}`} href={`/colleges?compare=${c.slug}`}>
-              Add to compare
-            </Link>
           </div>
           <SourceList
             dark
@@ -308,15 +314,15 @@ export default async function CollegePage({ params }: Props) {
                   See all B.Sc. Nursing colleges →
                 </Link>
               )}
-              <SourceList
-                college={c}
-                items={c.courses.flatMap((k) => [
-                  { label: "Course details", src: k.src.course },
-                  { label: "Fees", src: feeLines(k).length ? k.src.fee : null },
-                  { label: "Eligibility", src: k.eligibility ? k.src.eligibility : null },
-                  { label: "Entrance exams", src: k.entranceExams.length ? k.src.exams : null },
-                ])}
-              />
+              {/* Closed by default; every source line of the table is inside */}
+              {courseSources.some((x) => x.src) && (
+                <details className={`${s.srcBox} ${s.srcSec}`}>
+                  <summary>
+                    Sources<span className="sr-only"> for courses and fees</span>
+                  </summary>
+                  <SourceList className={s.rcSources} college={c} items={courseSources} />
+                </details>
+              )}
             </section>
           )}
         </div>

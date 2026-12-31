@@ -13,7 +13,7 @@
   overflow-x: clip;
 }
 
-.page :where(a, button, select):focus-visible {
+.page :where(a, button, select, input, summary):focus-visible {
   outline: 3px solid var(--coral);
   outline-offset: 2px;
 }
@@ -278,9 +278,9 @@
 
 .rc {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 16px 20px;
-  padding: 18px 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 20px;
+  padding: 16px 20px;
   transition:
     translate 200ms ease,
     box-shadow 200ms ease;
@@ -315,35 +315,6 @@
   font-size: 14px;
 }
 
-.kf {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  align-content: start;
-  margin: 0;
-}
-
-.kf div {
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #f6f8fa;
-}
-
-.kf .kfWide {
-  grid-column: 1 / -1;
-}
-
-.kf dt {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.kf dd {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-}
-
 .act {
   display: flex;
   grid-column: 1 / -1;
@@ -352,11 +323,262 @@
   align-items: center;
 }
 
-.rcSources {
-  flex: 1 1 260px;
+.rcSide {
+  text-align: right;
+}
+
+.rcSide p {
   margin: 0;
+}
+
+.rcFee {
+  font-size: 14px;
+}
+
+.rcFee b {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.rcFee small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.rcNoFee,
+.rcCount {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.rcSources {
+  margin: 6px 0 0;
   padding: 0;
   border: 0;
+}
+
+/* "Sources": closed by default, every source line inside */
+.srcBox summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--teal-dark);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.srcBox summary::-webkit-details-marker {
+  display: none;
+}
+
+.srcBox summary::after {
+  content: "+";
+  font-size: 18px;
+  line-height: 1;
+}
+
+.srcBox[open] summary::after {
+  content: "–";
+}
+
+/* Under the courses table, with the same dashed line as the other source lists */
+.srcSec {
+  margin-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.act .srcBox[open] {
+  flex-basis: 100%;
+}
+
+/* ---------- Search, sort, active filters, show more ---------- */
+.listCol {
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.nameSearch {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--btn-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--muted);
+}
+
+.nameSearch svg {
+  flex: none;
+}
+
+.nameSearch input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 16px var(--font-figtree), system-ui, sans-serif;
+}
+
+.nameSearch input::placeholder {
+  color: var(--muted);
+}
+
+/* The whole box shows the focus */
+.nameSearch input:focus-visible {
+  outline: none;
+}
+
+.nameSearch:focus-within {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.filterBtn {
+  display: none;
+  min-height: 48px;
+}
+
+.sort {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sort label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sort select {
+  min-height: 48px;
+  padding: 0 10px;
+  border: 1.5px solid var(--btn-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font: 600 16px var(--font-figtree), system-ui, sans-serif;
+}
+
+/* One row; it scrolls sideways when the chips need more room (padding keeps the focus ring visible) */
+.activeRow {
+  display: flex;
+  gap: 8px;
+  margin: -5px -5px 9px;
+  padding: 5px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.activeChip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tint-teal);
+  color: var(--teal-dark);
+  font: 700 14px var(--font-figtree), system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortNote {
+  margin: -6px 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.moreRow {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  margin-top: 20px;
+}
+
+.moreRow p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.moreRow .btn {
+  min-width: 200px;
+}
+
+/* ---------- Filters sheet (phones) ---------- */
+.sheet {
+  width: 100%;
+  max-width: none;
+  max-height: 88dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.sheet::backdrop {
+  background: rgb(15 46 51 / 0.5);
+}
+
+.sheetIn {
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheetX {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sheetFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.sheetFoot {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.sheetFoot .btnDark {
+  flex: 1;
+}
+
+/* The page behind the sheet does not scroll */
+html:has(.sheet[open]) {
+  overflow: hidden;
 }
 
 .empty {
@@ -364,8 +586,10 @@
   text-align: center;
 }
 
-.empty h3 {
+.empty h2 {
   margin: 0;
+  font-size: 20px;
+  font-weight: 800;
 }
 
 .empty p {
@@ -909,24 +1133,45 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The filters are in the sheet (.filterBtn opens it) */
   .filters {
-    position: static;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 12px;
+    display: none;
   }
 
-  .filtersTitle,
-  .clear {
-    grid-column: 1 / -1;
+  .filterBtn {
+    display: inline-flex;
   }
 
-  .rc {
-    grid-template-columns: minmax(0, 1fr);
+  .nameSearch {
+    flex-basis: 100%;
+  }
+
+  .sort {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .sort select {
+    flex: 1;
+    min-width: 0;
   }
 }
 
 @media (max-width: 600px) {
+  .rc {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px;
+  }
+
+  .rcSide {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    text-align: left;
+  }
+
   .cmpTab {
     --label: 104px;
     --col: 210px;
@@ -995,12 +1240,6 @@
 
   .fee::before {
     display: block;
-  }
-}
-
-@media (max-width: 360px) {
-  .filters {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

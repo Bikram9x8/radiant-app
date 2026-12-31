@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PasswordField, SignupSwitch, authButton, authInput, authLabel, authLink } from "@/components/AuthLayout";
+import { PasswordField, authButton, authInput, authLabel, authLink } from "@/components/AuthLayout";
 import AuthLink from "@/components/auth/AuthLink";
 import { useToast } from "@/components/Toast";
 import { safeReturnTo, withReturnTo } from "@/lib/return-to";
@@ -37,7 +37,6 @@ export default function StudentSignupForm({ returnTo: rawReturnTo = null }: { re
 
   return (
     <>
-      <SignupSwitch current="student" />
       <h1 className="font-display text-[34px] leading-[0.95] font-extrabold uppercase text-ink">
         Create your <span className="font-serif font-normal normal-case italic text-teal">free</span> account
       </h1>
@@ -91,6 +90,11 @@ export default function StudentSignupForm({ returnTo: rawReturnTo = null }: { re
         Already have an account?{" "}
         <AuthLink href={withReturnTo("/login", returnTo)} className={authLink}>
           Log in
+        </AuthLink>
+      </p>
+      <p className="mt-2 text-center text-sm text-muted">
+        <AuthLink href="/signup/company" className={`${authLink} inline-flex min-h-11 items-center`}>
+          Hiring? Create a company account
         </AuthLink>
       </p>
     </>

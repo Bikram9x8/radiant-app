@@ -18,9 +18,10 @@ const SCHOOL_PATHS = [
 ];
 
 const nextConfig: NextConfig = {
-  // The sitemap and /llms.txt are built on the server on each request and read the blog's Markdown files,
+  // The homepage (rebuilt every few minutes), the sitemap and /llms.txt are built on the server and read the blog's Markdown files,
   // so those files must be shipped with them
   outputFileTracingIncludes: {
+    "/": ["./content/blog/**/*"],
     "/sitemap.xml": ["./content/blog/**/*"],
     "/llms.txt": ["./content/blog/**/*"],
   },

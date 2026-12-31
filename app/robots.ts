@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
 
 // Private pages (accounts, admin, the API, login and the career test's questions and result) are not
-// for crawlers; they need a login anyway. Everything else may be read.
+// for crawlers. Everything else may be read.
 const PRIVATE = [
   "/dashboard",
   "/admin",

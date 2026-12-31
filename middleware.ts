@@ -1,6 +1,5 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
-import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 import { SHOW_CLASS_TESTS, SHOW_PERSONALITY, SHOW_STREAM_SELECTOR, SHOW_STUDY_HABITS } from "@/lib/tests/switches";
 
 export default withAuth(
@@ -35,12 +34,12 @@ export default withAuth(
   {
     callbacks: {
       // The homepage is not matched: logged-in and logged-out visitors get the same cached page. The career
-      // test needs a login only while it is switched on (switched off, its pages are a 404 for everyone).
-      // Every other matched route needs a login.
+      // test is not matched either: anyone can take it and see the result (only saving needs an account, which
+      // lib/career-test/actions.ts checks). Every other matched route needs a login.
       authorized: ({ token, req }) => {
         const path = req.nextUrl.pathname;
-        if (path === "/career-test" || path.startsWith("/career-test/")) return !SHOW_CAREER_TEST || !!token;
-        // The stream selector, the personality test and the study habits test, the same way (the /tests hub itself is public and not matched)
+        // The stream selector, the personality test and the study habits test need a login only while they are
+        // switched on (switched off, their pages are a 404 for everyone; the /tests hub itself is public and not matched)
         if (path === "/tests/stream-selector" || path.startsWith("/tests/stream-selector/")) return !SHOW_STREAM_SELECTOR || !!token;
         if (path === "/tests/personality" || path.startsWith("/tests/personality/")) return !SHOW_PERSONALITY || !!token;
         if (path === "/tests/study-habits" || path.startsWith("/tests/study-habits/")) return !SHOW_STUDY_HABITS || !!token;
@@ -62,8 +61,6 @@ export const config = {
     "/company/:path*",
     "/profile/:path*",
     "/my-applications/:path*",
-    "/career-test",
-    "/career-test/:path*",
     "/tests/stream-selector",
     "/tests/stream-selector/:path*",
     "/tests/personality",

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", url: absoluteUrl("/career-test"), title: TITLE, description: DESCRIPTION, siteName: "UrNextMove", locale: "en_IN" },
 };
 
-// Intro: class and age, then the test (/career-test/take). Login required (middleware.ts).
+// Intro: class and age, then the test (/career-test/take). Public: no login needed.
 export default function CareerTestPage() {
   return <Intro />;
 }

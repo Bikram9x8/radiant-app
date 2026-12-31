@@ -5,12 +5,24 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { LEVELS, TYPES, TYPE_ORDER, type LevelKey } from "@/lib/career-test/data";
 import { TOTAL_QUESTIONS } from "@/lib/career-test/items";
-import { newProgress, useOwner, useProgress, writeProgress } from "@/lib/career-test/progress";
+import { GUEST, newProgress, useOwner, useProgress, writeProgress } from "@/lib/career-test/progress";
+import GuestClaim from "./GuestClaim";
 import s from "./career.module.css";
 
 // Ages offered on the intro (11–24, then 25 for "25 or older"). Age only decides whether a parent has to
 // agree before a result is saved to the account; it changes nothing in the questions or the result.
 const AGES = Array.from({ length: 15 }, (_, i) => 11 + i);
+
+const CAN = [
+  "Which kinds of activities you say you enjoy most",
+  "How you did on 20 short puzzles in numbers, logic, words and shapes",
+  "Streams, courses and exams worth finding out more about",
+];
+const CANNOT = [
+  "Which career you must choose, or how well you will do in it",
+  "Your intelligence, your marks or your chance of admission",
+  "Your family’s plans, fees or location: talk those over at home and with a teacher",
+];
 
 export default function Intro() {
   const router = useRouter();
@@ -30,8 +42,8 @@ export default function Intro() {
       document.getElementById(missing.level ? "ct-level" : "ct-age")?.focus();
       return;
     }
-    if (!owner) return; // session still loading (the page itself needs a login)
-    writeProgress(newProgress(level as LevelKey, Number(age), owner));
+    if (owner === undefined) return; // session still loading
+    writeProgress(newProgress(level as LevelKey, Number(age), owner ?? GUEST));
     router.push("/career-test/take");
   }
 
@@ -39,7 +51,7 @@ export default function Intro() {
     <>
       <section className={`${s.wrap} ${s.hero}`}>
         <div>
-          <p className={`${s.pill} ${s.r1}`}>Free · {TOTAL_QUESTIONS} questions · about 15 minutes</p>
+          <p className={`${s.pill} ${s.r1}`}>Free · {TOTAL_QUESTIONS} questions · about 15 minutes · no login needed</p>
           <h1 className={`${s.h1} ${s.r2}`}>
             Find the career that <span className={s.acc}>fits you.</span>
           </h1>
@@ -48,6 +60,7 @@ export default function Intro() {
             your strengths, and the streams, courses and exams that suit you.
           </p>
 
+          <GuestClaim className={s.r3} />
           {unfinished && (
             <div className={`${s.resume} ${s.r3}`}>
               <span>
@@ -187,6 +200,35 @@ export default function Intro() {
             <p>Streams, courses, exams and colleges that match you, plus a full report to download.</p>
           </li>
         </ol>
+
+        <section className={s.about} aria-labelledby="ct-about">
+          <h2 id="ct-about" className={s.h2}>
+            What your result <span className={s.acc}>can and can&rsquo;t say.</span>
+          </h2>
+          <div className={s.aboutGrid}>
+            <div className={s.card}>
+              <h3>It can show</h3>
+              <ul>
+                {CAN.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+            <div className={s.card}>
+              <h3>It can&rsquo;t tell you</h3>
+              <ul>
+                {CANNOT.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <p className={s.privacy}>
+            <b>Your privacy:</b>{" "}
+            without an account, your answers stay in this browser and are not sent to us. A result is
+            saved only to a logged-in student&rsquo;s own account, and under 18 only after a parent or guardian agrees.
+          </p>
+        </section>
       </div>
     </>
   );

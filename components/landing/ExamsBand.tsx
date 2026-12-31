@@ -26,41 +26,35 @@ function ExamBody({ name, text, subjects }: { name: string; text: string; subjec
 // Exam names in the band -> the exam page slug (/colleges/exam/<slug>)
 const SLUG: Record<string, string> = { "JEE Main": "jee-main", "NEET UG": "neet-ug", "CUET UG": "cuet-ug" };
 
-// With Colleges on (live = the exams that have a college page): each card opens the colleges that accept
-// the exam, or says "Coming soon" without a link; there are no NEET tests, so the band no longer
-// promises them. Without `live` the band is exactly as before.
+// With Colleges on (live = the exams that have a college page): one card for each of these exams that at least
+// one checked college accepts, opening those colleges, and a link to every exam. No placeholders.
 function LiveExamsBand({ live }: { live: string[] }) {
+  const exams = EXAMS.filter((e) => live.includes(SLUG[e.name]));
+  if (exams.length === 0) return null;
   return (
     <section className={s.band} aria-labelledby="home-exams">
       <div className={`${s.wrap} ${s.bandInner}`}>
-        <h2 id="home-exams" className={s.h2}>
-          Entrance exam <span className={s.ser}>prep</span>
-        </h2>
-        <p className={s.lead}>
-          See which checked colleges accept each exam. More exams are coming soon.
-        </p>
+        <div className={s.headRow}>
+          <h2 id="home-exams" className={s.h2}>
+            Entrance <span className={s.ser}>exams</span>
+          </h2>
+          <Link href="/exams" className={`${s.go} ${s.bandMore}`}>
+            All entrance exams →
+          </Link>
+        </div>
+        <p className={s.lead}>See which checked colleges accept each exam.</p>
 
-        <ul className={`${s.exams} m-0 list-none p-0`}>
-          {EXAMS.map((e) => {
-            const slug = SLUG[e.name];
-            return (
-              <li key={e.name} className="flex">
-                {slug && live.includes(slug) ? (
-                  <Link href={`/colleges/exam/${slug}`} className={`${s.exam} w-full`}>
-                    <ExamBody {...e} />
-                    <span className={s.examGo} aria-hidden="true">
-                      Colleges that accept it →
-                    </span>
-                  </Link>
-                ) : (
-                  <div className={`${s.exam} ${s.examSoon} w-full`}>
-                    <ExamBody {...e} />
-                    <span className={`${s.tag} ${s.soon} mt-2 self-start`}>Coming soon</span>
-                  </div>
-                )}
-              </li>
-            );
-          })}
+        <ul className={`${s.exams} ${s.examsFit} m-0 list-none p-0`}>
+          {exams.map((e) => (
+            <li key={e.name} className="flex">
+              <Link href={`/colleges/exam/${SLUG[e.name]}`} className={`${s.exam} w-full`}>
+                <ExamBody {...e} />
+                <span className={s.examGo} aria-hidden="true">
+                  Colleges that accept it →
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

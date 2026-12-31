@@ -209,7 +209,7 @@ export default async function SearchPage({
               name="q"
               type="search"
               defaultValue={q}
-              placeholder={SHOW_COLLEGES ? "Search colleges, exams or tests" : "Search a chapter, test or topic"}
+              placeholder={SHOW_COLLEGES ? "Search colleges or exams" : "Search a chapter, test or topic"}
               className="min-w-0 flex-1 bg-transparent py-2 text-[17px] font-semibold text-(--hp-ink) outline-none placeholder:text-(--hp-muted)"
             />
             <button

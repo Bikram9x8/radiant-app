@@ -31,13 +31,15 @@ const chrome = `${s.chrome}`;
 // The menu links only to sections with real content. Courses, Scholarships and Internships are left
 // out until they have posts (their pages still exist; they are just not in the menu).
 // "key" says which item a page highlights.
-type NavKey = "school" | "colleges" | "exams" | "updates" | "abroad" | "blog";
+type NavKey = "school" | "colleges" | "exams" | "tests" | "updates" | "abroad" | "blog";
 const ALL_LINKS: { key: NavKey; href: string; label: string }[] = [
   { key: "school", href: "/school", label: "School" },
   // With SHOW_COLLEGES on, "Colleges" opens the college list and "Exams" the Exams hub (built from the
   // colleges' entrance exams); otherwise they stay on /higher and the Tests page
   { key: "colleges", href: SHOW_COLLEGES ? "/colleges" : "/higher", label: "Colleges" },
   { key: "exams", href: SHOW_COLLEGES ? "/exams" : "/opportunities", label: "Exams" },
+  // The tests hub: career test, stream selector and more
+  { key: "tests", href: "/tests", label: "Tests" },
   { key: "updates", href: "/updates", label: "Latest updates" },
   { key: "abroad", href: "/abroad", label: "Study abroad" },
   { key: "blog", href: "/blog", label: "Blog" },
@@ -143,6 +145,7 @@ export default function Navbar() {
     // otherwise the remaining competitive (exam prep) pages belong to Exams
     if (pathname.startsWith("/courses/")) return SHOW_SCHOOL ? "school" : "exams";
     if (under("/school")) return "school";
+    if (under("/tests") || under("/career-test")) return "tests";
     if (under("/updates")) return "updates";
     if (under("/abroad")) return "abroad";
     if (under("/blog")) return "blog";

@@ -3,7 +3,7 @@
    while SHOW_UPDATES is on, so nothing here touches the homepage while it is off. */
 
 .page,
-.homeGrid {
+.home {
   --disp: var(--font-big-shoulders), var(--font-figtree), sans-serif;
   --ser: var(--font-instrument-serif), Georgia, serif;
   --soft: 0 1px 2px rgb(15 46 51 / 0.04), 0 18px 40px -30px rgb(15 46 51 / 0.35);
@@ -17,74 +17,29 @@
   color: var(--teal);
 }
 
-/* ---------- Homepage: journey cards + panel ---------- */
-.homeGrid {
+/* ---------- Homepage: a row of cards ---------- */
+.home {
   max-width: 1240px;
-  margin-inline: auto;
+  margin: 80px auto 0;
   padding-inline: max(5vw, 16px);
 }
 
-@media (min-width: 1001px) {
-  .homeGrid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: 36px;
-    align-items: start;
-  }
-
-  /* The journey section sits in the left column: no own width or side padding, two cards per row.
-     The panel comes first in the page, so both are placed on row 1 explicitly. */
-  .homeGrid > section {
-    grid-row: 1;
-    grid-column: 1;
-    max-width: none;
-    margin-inline: 0;
-    padding-inline: 0;
-  }
-
-  .homeGrid > section > ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .panel {
-    grid-row: 1;
-    grid-column: 2;
-    position: sticky;
-    top: 96px;
-    margin-top: 80px;
+@media (max-width: 600px) {
+  .home {
+    margin-top: 56px;
   }
 }
 
-@media (max-width: 1000px) {
-  /* Stacked: the panel first, then the journey section with its own layout */
-  .homeGrid {
-    padding-inline: 0;
-  }
-
-  .panel {
-    margin: 32px max(5vw, 16px) 0;
-  }
-}
-
-.panel {
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: #ffffff;
-  box-shadow: var(--soft);
-}
-
-.panelHead {
+.homeHead {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 6px;
 }
 
-.panelTitle {
+.homeTitle {
   margin: 0;
-  font: 800 34px / 0.95 var(--disp);
+  font: 800 clamp(40px, 5vw, 64px) / 0.95 var(--disp);
   text-transform: uppercase;
 }
 
@@ -95,27 +50,21 @@
   white-space: nowrap;
 }
 
-.list {
+.homeList {
   display: grid;
-  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.list > li + li {
-  border-top: 1px dashed var(--line);
-}
-
-.panelFoot {
-  margin: 0;
-  padding-top: 14px;
-  border-top: 1px dashed var(--line);
-}
-
-.empty {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-style: italic;
+.homeList > li {
+  padding: 4px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: var(--soft);
 }
 
 /* ---------- One item ---------- */
@@ -237,7 +186,7 @@
 }
 
 .page :where(a, button, select):focus-visible,
-.homeGrid :where(a):focus-visible {
+.home :where(a):focus-visible {
   outline: 3px solid var(--coral);
   outline-offset: 2px;
 }

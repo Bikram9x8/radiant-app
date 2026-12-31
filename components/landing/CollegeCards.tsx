@@ -3,6 +3,7 @@ import s from "./landing.module.css";
 import type { CollegeView } from "@/lib/colleges/types";
 import { place } from "@/lib/colleges/format";
 import { courseGroups } from "@/lib/colleges/courses";
+import CourseChips from "./CourseChips";
 
 // SAMPLE colleges for the design only (no college database yet). Each card carries a "Sample" tag,
 // the section ends with a footnote, and there are no "View college" links.
@@ -138,7 +139,7 @@ function LiveCollegeCards({ colleges }: { colleges: CollegeView[] }) {
                 <dl className={s.facts}>
                   <div>
                     <dt>Courses checked</dt>
-                    <dd>{c.courses.length || "Coming soon"}</dd>
+                    <dd>{c.courses.length || "See college page"}</dd>
                   </div>
                   <div>
                     <dt>Admission by</dt>
@@ -150,6 +151,7 @@ function LiveCollegeCards({ colleges }: { colleges: CollegeView[] }) {
           );
         })}
       </ul>
+      <CourseChips colleges={colleges} />
     </section>
   );
 }

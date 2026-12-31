@@ -47,7 +47,7 @@ export async function GET() {
         ...(SHOW_UPDATES ? [link("Latest updates", "/updates", "open internships, PhD and MS positions, scholarships and exam dates")] : []),
         link("Practice tests", "/opportunities", "free test series, chapter tests and DPPs for entrance exams"),
         ...(SHOW_ABROAD ? [link("Study abroad", "/abroad", "country guides, costs in rupees, English tests and scholarships")] : []),
-        ...(SHOW_CAREER_TEST ? [link("Free career test", "/career-test", "50 questions for Class 9 to 12 and graduates (needs a free account)")] : []),
+        ...(SHOW_CAREER_TEST ? [link("Free career test", "/career-test", "50 questions for Class 9 to 12 and graduates (no login needed; a free account saves the result)")] : []),
         link("Blog", "/blog", "guides for students"),
       ],
     ],

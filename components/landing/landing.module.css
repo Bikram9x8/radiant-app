@@ -236,6 +236,7 @@
   text-transform: uppercase;
 }
 
+.lines,
 .line {
   display: block;
 }
@@ -244,14 +245,6 @@
 .heroText {
   container-type: inline-size;
   min-width: 0;
-}
-
-/* Animated logo above the heading */
-.heroLogo {
-  display: block;
-  width: clamp(190px, 46cqi, 270px);
-  height: auto;
-  margin: 0 0 20px;
 }
 
 .h1 .ser {
@@ -753,6 +746,10 @@ a.path:hover .ico {
 }
 
 /* ================= Course chips ================= */
+.chipsTitle {
+  margin-top: 28px;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -770,8 +767,10 @@ a.path:hover .ico {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #ffffff;
+  color: var(--ink);
   font-size: 15px;
   font-weight: 700;
+  text-decoration: none;
 }
 
 /* ================= College cards (sample) ================= */
@@ -921,6 +920,22 @@ a.path:hover .ico {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-top: 26px;
+}
+
+/* As many cards as there are live exams, filling the row */
+.examsFit {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+/* Section links beside a heading: easy to tap */
+.headRow .go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.bandMore {
+  color: var(--tint-peach-strong);
 }
 
 .exam {
@@ -1139,26 +1154,6 @@ a.exam:hover {
   margin-top: 24px;
 }
 
-.guide {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.thumb {
-  display: block;
-  width: 100%;
-  height: 130px;
-}
-
-.guideBody {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 20px 20px;
-}
-
 .kind {
   align-self: flex-start;
   padding: 4px 10px;
@@ -1166,17 +1161,6 @@ a.exam:hover {
   color: #2b3a4d;
   font-size: 12px;
   font-weight: 700;
-}
-
-.guideBody p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.guideBody .tag {
-  align-self: flex-start;
-  margin-top: auto;
 }
 
 /* ================= Join banner ================= */
@@ -1198,7 +1182,7 @@ a.exam:hover {
 
 /* ================= Responsive (the design's breakpoints) ================= */
 @media (max-width: 1000px) {
-  .exams {
+  .exams:not(.examsFit) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1291,7 +1275,7 @@ a.exam:hover {
 
 /* =====================================================================================
    MOTION (Phase 2 Part D)
-   - One-time entrance: h1 lines rise (transform only, so the headline is never invisible),
+   - One-time entrance: h1 lines rise (transform only, so nothing is ever invisible),
      underlines draw, the pass slides in, the stamp pops, sections reveal on scroll (RevealOnScroll).
    - Short loops are capped and finish within 5 seconds of starting: barcode scan, button shine,
      pass plane bob, blob drift, window twinkle, flag, cap bob, career-type highlight (once).
@@ -1352,18 +1336,15 @@ a.exam:hover {
   }
 }
 
-/* Scroll reveal: RevealOnScroll adds .rv (hidden, only to elements below the fold) and then .in */
+/* Scroll reveal: RevealOnScroll adds .rv (only to elements below the fold) and then .in. A small slide, never a
+   fade: content is always fully visible, even if the script stops or the page is printed. */
 .rv {
-  opacity: 0;
-  transform: translateY(34px);
+  transform: translateY(16px);
 }
 
 .rv.in {
-  opacity: 1;
   transform: none;
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1534,13 +1515,11 @@ a.exam:hover {
     transition: transform 250ms ease;
   }
 
-  .collegeTop svg,
-  .thumb {
+  .collegeTop svg {
     transition: scale 500ms ease;
   }
 
-  .college,
-  .guide {
+  .college {
     transition:
       translate 250ms ease,
       box-shadow 250ms ease;
@@ -1570,14 +1549,12 @@ a.exam:hover {
     rotate: -2deg;
   }
 
-  .college:hover,
-  .guide:hover {
+  .college:hover {
     translate: 0 -6px;
     box-shadow: 0 26px 50px -26px rgb(15 46 51 / 0.45);
   }
 
-  .college:hover .collegeTop svg,
-  .guide:hover .thumb {
+  .college:hover .collegeTop svg {
     scale: 1.06;
   }
 }
@@ -1593,11 +1570,9 @@ a.exam:hover {
 
 @keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(20px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -1613,23 +1588,19 @@ a.exam:hover {
 
 @keyframes passIn {
   from {
-    opacity: 0;
-    transform: translateY(60px) rotate(4deg);
+    transform: translateY(30px) rotate(3deg);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 
 @keyframes stampIn {
   from {
-    opacity: 0;
-    scale: 2.4;
+    scale: 1.4;
     rotate: -30deg;
   }
   to {
-    opacity: 1;
     scale: 1;
     rotate: -14deg;
   }
@@ -1841,223 +1812,5 @@ a.exam:hover {
 @media (max-width: 600px) {
   .pathsMany {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* The country cards come from components/abroad (they use --soft) */
-.abroadHome {
-  --soft: var(--soft-shadow);
-}
-
-/* Heading and lead, with the route globe beside them (below on phones) */
-.abroadHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-  align-items: center;
-  gap: 24px;
-}
-
-.abroadGlobe {
-  justify-self: end;
-  width: 100%;
-}
-
-.abroadCards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 380px));
-  gap: 18px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.abroadCards2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.abroadCards3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-@media (max-width: 860px) {
-  .abroadCards3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Planned countries: small "Guide coming soon" cards, no links, no numbers */
-.abroadPlanned {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.abroadSub {
-  margin-top: 48px;
-}
-
-.abroadH3 {
-  margin: 0 0 14px;
-  font: 800 34px/1 var(--disp);
-  text-transform: uppercase;
-}
-
-.abroadSubHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 16px;
-  margin-bottom: 14px;
-}
-
-.abroadSubHead .abroadH3 {
-  margin: 0;
-}
-
-.abroadMore {
-  color: var(--teal-dark);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-/* Compact "Your path abroad" stamps (PathStamps, styled in abroad.module.css) */
-.abroadPath {
-  line-height: 1.4;
-}
-
-.abroadPath ol > li {
-  padding: 10px 12px;
-  border-radius: 14px;
-}
-
-.abroadPath ol > li::before {
-  font-size: 24px;
-}
-
-.abroadPath ol > li b {
-  font-size: 15px;
-}
-
-.abroadPath ol > li span {
-  display: block;
-  margin-top: 2px;
-  font-size: 12.5px;
-}
-
-/* Scholarships preview */
-.abroadSch {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.abroadSch > li {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px;
-}
-
-.abroadSch h4 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.abroadSch p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.45;
-}
-
-.abroadSch .abroadDeadline {
-  color: var(--ink-2);
-}
-
-.abroadOfficial {
-  margin-top: auto;
-  padding-top: 4px;
-  color: var(--teal-dark);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* Why UrNextMove */
-.abroadWhy {
-  display: grid;
-  /* 3 points today, 4 once the rupee point appears */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.abroadWhy li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-.abroadWhy svg {
-  flex: none;
-  margin-top: 1px;
-}
-
-.abroadWhy b {
-  display: block;
-  color: var(--ink);
-  font-size: 16px;
-}
-
-.abroadCta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 36px;
-}
-
-@media (max-width: 980px) {
-  .abroadSch,
-  .abroadWhy {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 860px) {
-  .abroadHead {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .abroadGlobe {
-    justify-self: center;
-    max-width: 300px;
-  }
-
-  .abroadPlanned {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .abroadCards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .abroadH3 {
-    font-size: 28px;
   }
 }

@@ -48,7 +48,7 @@ export default async function TestsHub() {
       />
 
       <section className={`${s.wrap} ${t.hubHead}`}>
-        <p className={s.pill}>Free · login to save your results</p>
+        <p className={s.pill}>Free · career test open to everyone</p>
         <h1 className={s.h1}>
           Free tests <span className={s.acc}>for students.</span>
         </h1>

@@ -3,7 +3,9 @@
 // The career test in progress, kept in this browser's localStorage while the student answers, so a refresh
 // or a lost connection never loses answers. Nothing here is sent anywhere (saving is a separate step).
 // Each stored test belongs to the account that started it (`owner`): on a shared computer, the next person
-// to log in sees nothing of it, and starting their own test replaces it.
+// to log in sees nothing of it, and starting their own test replaces it. A test taken without logging in
+// belongs to GUEST: it is only on this device, and after logging in the student is asked whether it is theirs
+// (useGuestProgress, components/career-test/GuestClaim.tsx). It never moves to an account on its own.
 import { useMemo, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
 import { QB, type LevelKey } from "./data";
@@ -15,7 +17,7 @@ const EVENT = "radiant-career-test-change";
 
 export type Progress = {
   v: 1;
-  /** Account id of the student who started this test */
+  /** Account id of the student who started this test, or GUEST */
   owner: string;
   level: LevelKey;
   /** Age given on the intro page (decides whether a parent must agree before a result is saved) */
@@ -111,6 +113,9 @@ function subscribe(onChange: () => void) {
 
 const LOADING = "__loading__";
 
+/** `owner` of a test taken without logging in (account ids are cuids, so this is never one) */
+export const GUEST = "guest";
+
 /** The logged-in student's account id: `undefined` while the session is loading, null when logged out */
 export function useOwner(): string | null | undefined {
   const { data, status } = useSession();
@@ -119,22 +124,32 @@ export function useOwner(): string | null | undefined {
 }
 
 /**
- * The stored progress of the logged-in student: `undefined` while the page or the session is still loading
+ * The stored progress of the logged-in student (logged out: the guest's): `undefined` while the page or the session is still loading
  * (server render and hydration), then the progress or null. Progress started by another account (or stored
  * before tests had an owner) counts as none. The raw string is the snapshot, so React only re-renders on a
  * real change.
  */
 export function useProgress(): Progress | null | undefined {
   const owner = useOwner();
+  const p = useStored();
+  if (p === undefined || owner === undefined) return undefined;
+  return p && p.owner === (owner ?? GUEST) ? p : null;
+}
+
+/** For a logged-in student: a test taken on this device before logging in, or null */
+export function useGuestProgress(): Progress | null {
+  const owner = useOwner();
+  const p = useStored();
+  return owner && p && p.owner === GUEST ? p : null;
+}
+
+/** Whatever is stored on this device, whoever it belongs to (`undefined` until the page has loaded) */
+function useStored(): Progress | null | undefined {
   const raw = useSyncExternalStore(
     subscribe,
     () => read() ?? memory,
     () => LOADING,
   );
   // Parsed once per stored value, so the object stays the same between renders
-  return useMemo(() => {
-    if (raw === LOADING || owner === undefined) return undefined;
-    const p = parse(raw);
-    return p && owner && p.owner === owner ? p : null;
-  }, [raw, owner]);
+  return useMemo(() => (raw === LOADING ? undefined : parse(raw)), [raw]);
 }
