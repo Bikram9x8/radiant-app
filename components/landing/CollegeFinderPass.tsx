@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import s from "./landing.module.css";
 import { usePrefersReducedMotion } from "@/components/brand/usePrefersReducedMotion";
 import type { CollegeView } from "@/lib/colleges/types";
+import { isPunjabRate, PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
 import { feeLines, place } from "@/lib/colleges/format";
 import { courseGroups } from "@/lib/colleges/courses";
 import { examSlug, examsInUse } from "@/lib/colleges/exams";
@@ -211,9 +212,10 @@ export default function CollegeFinderPass({ colleges }: { colleges: CollegeView[
                     <small>{[place(c), c.type].filter(Boolean).join(" · ")}</small>
                   </div>
                   {/* Without a fee the text may wrap, so it doesn't squeeze the college name on phones */}
-                  <div className={s.fee} style={fee ? undefined : { whiteSpace: "normal", maxWidth: "7.5em", fontSize: "13px" }}>
+                  <div className={s.fee} style={fee ? (k && isPunjabRate(k) ? { whiteSpace: "normal", maxWidth: "7.5em" } : undefined) : { whiteSpace: "normal", maxWidth: "7.5em", fontSize: "13px" }}>
                     {fee ? fee.amount : "Fee: see college page"}
                     {fee && <em>{`${fee.label}${k?.feeYear ? `, ${k.feeYear}` : ""}`}</em>}
+                    {k && isPunjabRate(k) && <em>{PUNJAB_FEE_TAG}</em>}
                   </div>
                 </li>
               );
@@ -221,7 +223,7 @@ export default function CollegeFinderPass({ colleges }: { colleges: CollegeView[
           </ul>
 
           <div className={s.passFoot}>
-            <p className={s.sample}>Only colleges we checked on official pages. Fees exactly as each college publishes them.</p>
+            <p className={s.sample}>Only colleges we checked on official pages. Fees exactly as published there.</p>
             <span className={s.barcode}>
               <Barcode />
               <span className={s.scan} aria-hidden="true" />

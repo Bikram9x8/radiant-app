@@ -1,5 +1,6 @@
 // Formatting for college pages. Pure functions (server and client). Nothing here calculates a fee:
 // every amount is shown exactly as stored, with the label of the column it came from.
+import { isPunjabRate } from "./regulated-fee";
 import type { CollegeView, CourseView, SourceRef } from "./types";
 
 export const NOT_AVAILABLE = "Not available yet";
@@ -19,7 +20,7 @@ export function seatsLabel(n: number | null): string | null {
 /** The fee lines a course shows, each exactly as published (no yearly or total fee is worked out) */
 export function feeLines(k: CourseView): { amount: string; label: string }[] {
   const out: { amount: string; label: string }[] = [];
-  if (k.feePerYearInr) out.push({ amount: inr(k.feePerYearInr), label: "Fee per year" });
+  if (k.feePerYearInr) out.push({ amount: inr(k.feePerYearInr), label: isPunjabRate(k) ? "Tuition per year" : "Fee per year" });
   if (k.feePerSemesterInr)
     out.push({ amount: inr(k.feePerSemesterInr), label: k.feePerYearInr ? "Fee per semester" : "Fee per semester (1st year)" });
   if (k.totalFeeInr) out.push({ amount: inr(k.totalFeeInr), label: "Total fee for the course" });

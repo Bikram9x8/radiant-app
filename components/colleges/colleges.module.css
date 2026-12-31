@@ -195,6 +195,24 @@
   font-size: 13.5px;
 }
 
+/* Whose rate a fee is and that it may change (Punjab Government tuition) */
+.feeNote {
+  max-width: 90ch;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.feeNote a {
+  color: var(--teal-dark);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 /* ---------- List (finder) ---------- */
 .phead {
   padding-block: 40px 22px;

@@ -10,6 +10,7 @@ import { factSources } from "@/lib/colleges/fact-sources";
 import { courseGroups } from "@/lib/colleges/courses";
 import { examSlug, examsInUse } from "@/lib/colleges/exams";
 import { lowestFee, matchesName, QUERY_MAX, sortRows, type Sort } from "@/lib/colleges/finder";
+import { PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
 import SourceList from "./SourceList";
 import s from "./colleges.module.css";
 
@@ -226,7 +227,8 @@ export default function CollegeFinder({
         {sort === "fee" && rows.length > 0 && (
           <p className={s.sortNote}>
             Ordered by about what one year costs: a semester fee counts twice and a full-course fee is divided by the
-            years. Fees are shown as each college publishes them.
+            years. Fees are shown as published: by the college, or for Punjab nursing colleges the Punjab Government
+            rate.
           </p>
         )}
         {rows.length === 0 ? (
@@ -266,11 +268,12 @@ export default function CollegeFinder({
                     </div>
                   </div>
                   <div className={s.rcSide}>
-                    {/* A fee only when the college publishes one, exactly as published */}
+                    {/* A fee only when an official page publishes one, exactly as published */}
                     {fee ? (
                       <p className={s.rcFee}>
                         <small>from</small> <b>{fee.amount}</b> {fee.unit}
                         {fee.year && <small>, {fee.year}</small>}
+                        {fee.punjabRate && <small>, {PUNJAB_FEE_TAG}</small>}
                       </p>
                     ) : (
                       <p className={s.rcNoFee}>Fee: see college</p>

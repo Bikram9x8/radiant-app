@@ -1,5 +1,6 @@
 // The college list's name search, lowest fee and sort order. Pure functions (server and client).
 import { inr } from "./format";
+import { isPunjabRate } from "./regulated-fee";
 import type { CollegeView, CourseView, SourceRef } from "./types";
 
 /** "A.P.S. College" and "aps college" compare as equal: lower case, no dots or apostrophes, single spaces */
@@ -29,6 +30,8 @@ export type LowestFee = {
   unit: string;
   year: string | null;
   src: SourceRef;
+  /** Set by the Punjab Government, not published by the college */
+  punjabRate: boolean;
   /** Only for ordering colleges, never shown: about what one year costs */
   order: number;
 };
@@ -37,7 +40,7 @@ export type LowestFee = {
 // Only fees with an official source count.
 function courseFee(k: CourseView): LowestFee | null {
   if (!k.src.fee) return null;
-  const base = { year: k.feeYear, src: k.src.fee };
+  const base = { year: k.feeYear, src: k.src.fee, punjabRate: isPunjabRate(k) };
   if (k.feePerYearInr) return { ...base, amount: inr(k.feePerYearInr), unit: "per year", order: k.feePerYearInr };
   if (k.feePerSemesterInr) return { ...base, amount: inr(k.feePerSemesterInr), unit: "per semester", order: k.feePerSemesterInr * 2 };
   if (k.totalFeeInr)
