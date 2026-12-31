@@ -9,6 +9,7 @@ import {
   nursingFacts,
   nursingFaq,
   nursingFeeText,
+  nursingSourceName,
   nursingHits,
   nursingPlaces,
   nursingRows,
@@ -200,7 +201,15 @@ export default async function NursingPage() {
               <dt>Fees</dt>
               <dd>
                 {nursingFeeText(f)}
-                {elig && <Src url={elig.src.url} name={elig.srcName} checked={elig.src.checked} />}
+                {f.punjabRate ? (
+                  <Src
+                    url={f.punjabRate.src.url}
+                    name={nursingSourceName(f.punjabRate.src, rows[0].college)}
+                    checked={f.punjabRate.src.checked}
+                  />
+                ) : (
+                  elig && <Src url={elig.src.url} name={elig.srcName} checked={elig.src.checked} />
+                )}
               </dd>
             </div>
           </dl>

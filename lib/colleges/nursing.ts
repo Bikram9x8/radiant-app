@@ -3,8 +3,9 @@
 // taken from the stored courses and their sources; the few words below that are not in a database field come
 // from the research notes behind those rows (data/nursing-research*.md) and are shown with the course's own
 // exam source, so each one still links to the official page it came from.
-import { feeLines, place, seatsLabel, sourceName } from "./format";
+import { feeLines, inr, place, seatsLabel, sourceName } from "./format";
 import { collegeChips, monogram } from "./card";
+import { isPunjabRate } from "./regulated-fee";
 import type { CollegeView, CourseView, SourceRef } from "./types";
 
 export const NURSING_PATH = "/colleges/course/bsc-nursing";
@@ -185,10 +186,21 @@ export type NursingFacts = {
   routes: AdmissionRoute[];
   /** Courses that show a published fee */
   withFee: number;
+  /** Courses that show the Punjab Government tuition (BFUHS prospectus), its amounts by college type, and its source */
+  punjabRate: { courses: number; amounts: string; src: SourceRef } | null;
   girls: string[];
   /** The latest date any eligibility or exam fact here was checked (YYYY-MM-DD) */
   checked: string | null;
 };
+
+function punjabRate(rows: NursingRow[]): NursingFacts["punjabRate"] {
+  const hits = rows.filter((r) => isPunjabRate(r.course));
+  if (!hits.length) return null;
+  const byType = new Map(hits.map((r) => [r.college.type?.trim().toLowerCase() || "other", r.course.feePerYearInr!]));
+  const amounts = [...byType.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([t, fee]) => `${inr(fee)} a year at ${t} colleges`);
+  const latest = hits.map((r) => r.course.src.fee!).sort((a, b) => (a.checked ?? "").localeCompare(b.checked ?? "")).at(-1)!;
+  return { courses: hits.length, amounts: andList(amounts), src: latest };
+}
 
 export function nursingFacts(rows: NursingRow[]): NursingFacts {
   const durations = [...new Set(rows.map((r) => r.course.durationYears))];
@@ -204,6 +216,7 @@ export function nursingFacts(rows: NursingRow[]): NursingFacts {
     eligibility: punjabEligibility(rows),
     routes: admissionRoutes(rows),
     withFee: rows.filter((r) => feeLines(r.course).length > 0).length,
+    punjabRate: punjabRate(rows),
     girls: [...new Set(rows.filter((r) => girlsOnly(r.course)).map((r) => r.college.name))],
     checked: dates.at(-1) ?? null,
   };
@@ -248,8 +261,24 @@ export function nursingHits(rows: NursingRow[]): NursingHit[] {
   });
 }
 
+/** The fees in plain words once the Punjab Government rates are stored: whose rate, for which seats, and the rest */
+function punjabRateText(f: NursingFacts, p: NonNullable<NursingFacts["punjabRate"]>): string {
+  const own = f.withFee - p.courses;
+  const none = f.courses - f.withFee;
+  return [
+    `Punjab Government tuition is ${p.amounts}, for seats filled through BFUHS counselling (PPMET).`,
+    `This is the session 2025 rate and is provisional: the BFUHS PPMET-2026 prospectus says the 2026 notification is still to come. NRI fees differ; the prospectus does not give a separate management-quota fee.`,
+    `${p.courses} Punjab ${p.courses === 1 ? "course shows" : "courses show"} this rate.`,
+    own ? `${own} other ${own === 1 ? "course shows a fee its college publishes" : "courses show a fee their college publishes"}.` : "",
+    none ? `The remaining ${none} ${none === 1 ? "says" : "say"} “Not available yet”.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /** The fees line: Punjab's notification status (BFUHS prospectus) where Punjab colleges are listed, and the count */
 export function nursingFeeText(f: NursingFacts): string {
+  if (f.punjabRate) return punjabRateText(f, f.punjabRate);
   const count = `${f.withFee} of ${f.courses} courses show a published fee`;
   return f.states.includes("Punjab")
     ? `Punjab's fee notification for the 2026 session is not out yet: the BFUHS PPMET-2026 prospectus prints only the provisional 2025 fees. So most fees here show “Not available yet” (${count}).`
@@ -274,7 +303,9 @@ export function nursingFaq(f: NursingFacts): { q: string; a: string }[] {
   }
   out.push({
     q: "What is the B.Sc. Nursing fee?",
-    a: f.states.includes("Punjab")
+    a: f.punjabRate
+      ? punjabRateText(f, f.punjabRate)
+      : f.states.includes("Punjab")
       ? `Punjab's fee notification for the 2026 session is not out yet (the BFUHS PPMET-2026 prospectus prints only the provisional 2025 fees), so most fees here show "Not available yet". ${f.withFee} of ${f.courses} courses show a published fee.`
       : `Fees show only where an official page publishes them for the 2026 session, so most show "Not available yet". ${f.withFee} of ${f.courses} courses show a published fee.`,
   });

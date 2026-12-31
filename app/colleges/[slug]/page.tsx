@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SHOW_COLLEGES } from "@/lib/features";
 import { getVerifiedCollege } from "@/lib/colleges/data";
+import { isPunjabRate, PUNJAB_FEE_NOTE, PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
 import { COURSES_SOON, feeLines, NOT_AVAILABLE, place, seatsLabel, years } from "@/lib/colleges/format";
 import type { CollegeView } from "@/lib/colleges/types";
 import { factSources } from "@/lib/colleges/fact-sources";
@@ -22,7 +23,7 @@ import {
 import JsonLd from "@/components/JsonLd";
 import SourceList from "@/components/colleges/SourceList";
 import ExamNames from "@/components/colleges/ExamNames";
-import { hasNursing, NURSING_PATH } from "@/lib/colleges/nursing";
+import { hasNursing, NURSING_PATH, nursingSourceName } from "@/lib/colleges/nursing";
 import s from "@/components/colleges/colleges.module.css";
 import n from "@/components/colleges/nursing.module.css";
 
@@ -122,6 +123,7 @@ export default async function CollegePage({ params }: Props) {
     .join(", ");
   const crumbs = collegeCrumbs(c);
   const source = summarySource(c);
+  const punjabFee = c.courses.find(isPunjabRate)?.src.fee ?? null;
   const courseSources = c.courses.flatMap((k) => [
     { label: "Course details", src: k.src.course },
     { label: "Fees", src: feeLines(k).length ? k.src.fee : null },
@@ -290,6 +292,7 @@ export default async function CollegePage({ params }: Props) {
                                     <small>
                                       {x.label}
                                       {k.feeYear ? `, ${k.feeYear}` : ""}
+                                      {isPunjabRate(k) ? `, ${PUNJAB_FEE_TAG}` : ""}
                                     </small>
                                   </span>
                                 ))
@@ -301,8 +304,19 @@ export default async function CollegePage({ params }: Props) {
                   </tbody>
                 </table>
               </div>
-              {/* Only when at least one course above shows a fee figure (with none, the note reads oddly) */}
-              {c.courses.some((k) => feeLines(k).length > 0) && (
+              {/* Whose rate it is, that it may change, and where it is printed */}
+              {punjabFee && (
+                <p className={s.feeNote}>
+                  <b>About this fee:</b> {PUNJAB_FEE_NOTE} University registration, hostel and transport are charged
+                  separately. Source:{" "}
+                  <a href={punjabFee.url} target="_blank" rel="noopener noreferrer">
+                    {nursingSourceName(punjabFee, c)}, page 40<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  {punjabFee.checked ? `, checked ${formatDate(punjabFee.checked)}` : ""}.
+                </p>
+              )}
+              {/* Only when at least one course above shows a fee its college publishes */}
+              {c.courses.some((k) => feeLines(k).length > 0 && !isPunjabRate(k)) && (
                 <p className={s.note}>
                   Fees are shown exactly as the college publishes them, for the year shown. Hostel is charged
                   separately. Check the official fee page for what is included before you pay.

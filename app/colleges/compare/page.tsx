@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SHOW_COLLEGES } from "@/lib/features";
 import { verifiedColleges } from "@/lib/colleges/data";
 import { COMPARE_MAX, COMPARE_MIN, comparePath, parseCompare } from "@/lib/colleges/compare";
+import { isPunjabRate, PUNJAB_FEE_NOTE, PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
 import { feeLines, NOT_AVAILABLE, place, years } from "@/lib/colleges/format";
 import { formatDate } from "@/lib/abroad/format";
 import type { CollegeView, CourseView, SourceRef } from "@/lib/colleges/types";
@@ -95,6 +96,7 @@ const COURSE_ROWS: { label: string; cell: (k: CourseView) => Cell }[] = [
                 <small>
                   {x.label}
                   {k.feeYear ? `, ${k.feeYear}` : ""}
+                  {isPunjabRate(k) ? `, ${PUNJAB_FEE_TAG}` : ""}
                 </small>
               </span>
             ))
@@ -227,6 +229,11 @@ export default async function ComparePage({ searchParams }: Props) {
                 ))}
               </table>
             </div>
+            {picked.some((c) => c.courses.some(isPunjabRate)) && (
+              <p className={s.feeNote}>
+                <b>{PUNJAB_FEE_TAG}:</b> {PUNJAB_FEE_NOTE}
+              </p>
+            )}
             {/* Only when the table shows at least one fee figure */}
             {picked.some((c) => c.courses.some((k) => feeLines(k).length > 0)) && (
               <p className={s.note}>
