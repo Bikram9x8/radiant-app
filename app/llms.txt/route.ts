@@ -40,7 +40,7 @@ export async function GET() {
         link("Home", "/", "colleges, entrance exams and the latest updates"),
         ...(SHOW_COLLEGES
           ? [
-              link("Colleges", "/colleges", "colleges in Punjab and Tricity with courses, eligibility, entrance exams and fees"),
+              link("Colleges", "/colleges", "colleges in Punjab, Haryana, Delhi and Chandigarh with courses, eligibility, entrance exams and fees"),
               link("Entrance exams", "/exams", "which checked colleges accept each exam, exam dates and practice tests"),
             ]
           : []),

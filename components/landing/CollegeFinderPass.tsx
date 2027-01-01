@@ -4,18 +4,18 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import s from "./landing.module.css";
 import { usePrefersReducedMotion } from "@/components/brand/usePrefersReducedMotion";
-import type { CollegeView } from "@/lib/colleges/types";
-import { isPunjabRate, PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
-import { feeLines, place } from "@/lib/colleges/format";
-import { courseGroups } from "@/lib/colleges/courses";
-import { examSlug, examsInUse } from "@/lib/colleges/exams";
+import type { FinderCollege } from "@/lib/colleges/list-view";
+import { PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
+import { place } from "@/lib/colleges/format";
+import { examSlug } from "@/lib/colleges/exams";
+import { lowestFee } from "@/lib/colleges/finder";
 import { NURSING_COURSE_ID, NURSING_PATH } from "@/lib/colleges/nursing";
 
 // The hero's college finder while SHOW_COLLEGES is on (app/page.tsx loads it only then; with the switch
 // off the hero keeps the sample AdmissionPass). Same ticket design, real data: VERIFIED colleges and
 // courses only. Course, state and exam choices come from that data, the count is the number of matching
-// colleges, and "Show N colleges" opens /colleges with the same filters. A fee is shown exactly as stored
-// (first published fee line of the chosen course), otherwise "Fee: see college page". Nothing is worked out.
+// colleges, and "Show N colleges" opens /colleges with the same filters. The fee is the one /colleges shows: the
+// lowest published fee of the matching courses, exactly as stored, otherwise "Fee: see college page".
 
 const ANY = "";
 const TINTS = ["var(--tint-teal)", "var(--tint-mint)", "var(--tint-sand)"];
@@ -40,13 +40,21 @@ function Barcode() {
 }
 
 /** "PU" from the short name, else the first letters of the first two words: "Chitkara University" -> "CU" */
-function initials(c: CollegeView) {
+function initials(c: FinderCollege) {
   if (c.shortName && c.shortName.length <= 4) return c.shortName.toUpperCase();
   const words = c.name.replace(/\(.*?\)/g, "").split(/[\s,]+/).filter((w) => /^[A-Za-z]/.test(w) && !/^(of|and|the|for|university|college|institute)$/i.test(w));
   return words.slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 }
 
-export default function CollegeFinderPass({ colleges }: { colleges: CollegeView[] }) {
+export default function CollegeFinderPass({
+  colleges,
+  courses,
+  exams,
+}: {
+  colleges: FinderCollege[];
+  courses: { id: string; label: string }[];
+  exams: { slug: string; name: string }[];
+}) {
   const id = useId();
   const reduceMotion = usePrefersReducedMotion();
   const passRef = useRef<HTMLDivElement>(null);
@@ -55,16 +63,11 @@ export default function CollegeFinderPass({ colleges }: { colleges: CollegeView[
   const [state, setState] = useState(ANY);
   const [exam, setExam] = useState(ANY);
 
-  const courses = courseGroups(colleges);
   const states = [...new Set(colleges.map((c) => c.state).filter((v): v is string => !!v))].sort();
-  const exams = examsInUse(colleges);
 
-  const matches = colleges.filter(
-    (c) =>
-      (!state || c.state === state) &&
-      (!(course || exam) ||
-        c.courses.some((k) => (!course || k.courseId === course) && (!exam || k.entranceExams.some((e) => examSlug(e) === exam)))),
-  );
+  const coursesOf = (c: FinderCollege) =>
+    c.courses.filter((k) => (!course || k.courseId === course) && (!exam || k.entranceExams.some((e) => examSlug(e) === exam)));
+  const matches = colleges.filter((c) => (!state || c.state === state) && (!(course || exam) || coursesOf(c).length > 0));
   const target = matches.length;
   const [shown, setShown] = useState(target);
 
@@ -194,8 +197,7 @@ export default function CollegeFinderPass({ colleges }: { colleges: CollegeView[
               </li>
             )}
             {matches.slice(0, 3).map((c, i) => {
-              const k = course ? c.courses.find((x) => x.courseId === course) : undefined;
-              const fee = k ? feeLines(k)[0] : undefined;
+              const fee = lowestFee(coursesOf(c));
               return (
                 // A new key per choice re-creates the rows, so they rise in again
                 <li key={`${c.slug}-${course}-${state}-${exam}`} className={s.result}>
@@ -212,10 +214,10 @@ export default function CollegeFinderPass({ colleges }: { colleges: CollegeView[
                     <small>{[place(c), c.type].filter(Boolean).join(" · ")}</small>
                   </div>
                   {/* Without a fee the text may wrap, so it doesn't squeeze the college name on phones */}
-                  <div className={s.fee} style={fee ? (k && isPunjabRate(k) ? { whiteSpace: "normal", maxWidth: "7.5em" } : undefined) : { whiteSpace: "normal", maxWidth: "7.5em", fontSize: "13px" }}>
-                    {fee ? fee.amount : "Fee: see college page"}
-                    {fee && <em>{`${fee.label}${k?.feeYear ? `, ${k.feeYear}` : ""}`}</em>}
-                    {k && isPunjabRate(k) && <em>{PUNJAB_FEE_TAG}</em>}
+                  <div className={s.fee} style={fee ? (fee.punjabRate ? { whiteSpace: "normal", maxWidth: "7.5em" } : undefined) : { whiteSpace: "normal", maxWidth: "7.5em", fontSize: "13px" }}>
+                    {fee ? `from ${fee.amount}` : "Fee: see college page"}
+                    {fee && <em>{`${fee.unit}${fee.year ? `, ${fee.year}` : ""}`}</em>}
+                    {fee?.punjabRate && <em>{PUNJAB_FEE_TAG}</em>}
                   </div>
                 </li>
               );

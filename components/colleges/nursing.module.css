@@ -194,7 +194,7 @@
 }
 
 .faq summary:focus-visible {
-  outline: 3px solid var(--coral);
+  outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
 

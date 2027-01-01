@@ -11,6 +11,7 @@
   --teal-dark: #115e59;
   --coral: #f97350;        /* shapes and large display text only (too light for small text on white) */
   --coral-text: #c2410c;   /* coral for small text: ~5.2:1 on white */
+  --coral-dark: #9a3412;   /* hover of a coral-text button: 7.3:1 with white */
   --paper: #fcfaf6;
   --muted: #4b5b6e;
   --line: #e2e8ef;
@@ -46,6 +47,7 @@
   --soft-shadow: 0 1px 2px rgb(15 46 51 / 0.04), 0 18px 40px -28px rgb(15 46 51 / 0.35);
   --lift-shadow: 0 26px 50px -26px rgb(15 46 51 / 0.45);
   --btn-line: #d3dce6;
+  --field-line: #7b8a9a;   /* outline of inputs and selects: 3.5:1 on white (WCAG 1.4.11 asks 3:1) */
 }
 
 @theme inline {

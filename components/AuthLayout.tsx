@@ -62,11 +62,11 @@ export default function AuthLayout({
         </div>
       </aside>
 
-      <main className="flex justify-center px-4 pb-12 lg:items-start lg:px-12 lg:py-20">
+      <div className="flex justify-center px-4 pb-12 lg:items-start lg:px-12 lg:py-20">
         <div className="relative z-10 -mt-10 w-full max-w-[420px] rounded-[18px] border border-line bg-white p-6 shadow-soft sm:p-8 lg:mt-0">
           {children}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

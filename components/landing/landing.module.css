@@ -322,7 +322,7 @@
   margin-top: 22px;
   padding: 0 5px 0 14px;
   background: #ffffff;
-  border: 1.5px solid var(--btn-line);
+  border: 1.5px solid var(--field-line);
   border-radius: 12px;
 }
 
@@ -482,7 +482,7 @@
   width: 100%;
   min-height: 46px;
   padding: 0 34px 0 12px;
-  border: 1.5px solid #d9e1ea;
+  border: 1.5px solid var(--field-line);
   border-radius: 12px;
   background: #ffffff
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230f2e33' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")

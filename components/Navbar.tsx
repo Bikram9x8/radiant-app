@@ -157,7 +157,7 @@ export default function Navbar() {
   return (
     <>
       <header className={`${chrome} ${s.header} sticky top-0 z-50`}>
-        {/* The design's breakpoints: links from 1001px, "Log in" from 1181px, menu button below 1001px */}
+        {/* The design's breakpoints: links and "Log in" from 1001px, menu button below */}
         <div className={`${s.wrap} ${s.bar}`}>
           {/* Logo 32px tall like the design (mark 44 x 32), 28px on phones; it can shrink at 320px */}
           <Link href="/" aria-label="UrNextMove home" className={`${brand.logoLink} flex min-w-0 shrink items-center rounded-lg`}>

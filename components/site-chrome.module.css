@@ -151,9 +151,28 @@
   }
 }
 
-@media (max-width: 1180px) {
+/* Below 1001px "Log in" is in the menu */
+@media (max-width: 1000px) {
   .loginBtn {
     display: none;
+  }
+}
+
+/* Links and both buttons in one row on small laptops and tablets held sideways: a tighter bar, with room for all
+   seven menu items */
+@media (min-width: 1001px) and (max-width: 1180px) {
+  .bar {
+    gap: 10px;
+  }
+
+  .bar .navLink {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  .bar .btn {
+    padding-inline: 14px;
+    font-size: 15px;
   }
 }
 

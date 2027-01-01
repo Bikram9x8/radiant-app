@@ -1,12 +1,14 @@
 // College list: name search, lowest fee, sort. Run: npx tsx --test lib/colleges/finder.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lowestFee, matchesName, sortRows } from "./finder";
+import { courseFee, lowestFee as lowest, matchesName, sortRows } from "./finder";
 import type { CourseView } from "./types";
 
 const src = { url: "https://example.edu/fees", checked: "2026-12-01" };
 const course = (x: Partial<CourseView>, fee: typeof src | null = src) =>
   ({ feePerYearInr: null, feePerSemesterInr: null, totalFeeInr: null, feeYear: null, durationYears: 4, src: { course: null, fee, eligibility: null, exams: null }, ...x }) as CourseView;
+
+const lowestFee = (list: CourseView[]) => lowest(list.map((k) => ({ fee: courseFee(k)?.shown ?? null })));
 
 test("name search ignores case, dots and word order", () => {
   const c = { name: "A.P.S. College of Nursing", shortName: null, city: "Malsian" };

@@ -524,7 +524,7 @@ export default function TestRunner({
       </p>
 
       {/* Question */}
-      <main className="mx-auto max-w-2xl px-4 sm:px-6 pt-5 pb-36">
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 pt-5 pb-36">
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -615,7 +615,7 @@ export default function TestRunner({
             </button>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Bottom bar: thumb reach on phones, clear of the iPhone home indicator */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
