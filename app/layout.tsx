@@ -37,10 +37,12 @@ const instrumentSerif = localFont({
   display: "swap",
 });
 
+// Only admin pages use it, so it is not preloaded: a browser downloads it when such text is on screen
 const geistMono = localFont({
   src: [{ path: "./fonts/geist-mono-latin-var.woff2", weight: "100 900", style: "normal" }],
   variable: "--font-geist-mono",
   display: "swap",
+  preload: false,
 });
 
 // Hindi and Punjabi for MCQ question text (the font-question class). Not preloaded, and with the

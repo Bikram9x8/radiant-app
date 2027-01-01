@@ -1,23 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useRef, useState } from "react";
 import { IconAdjustmentsHorizontal, IconSearch, IconX } from "@tabler/icons-react";
 import { COMPARE_MAX, COMPARE_MIN, comparePath } from "@/lib/colleges/compare";
-import type { CollegeView } from "@/lib/colleges/types";
+import type { ListCollege } from "@/lib/colleges/list-view";
 import { COURSES_SOON, place } from "@/lib/colleges/format";
-import { factSources } from "@/lib/colleges/fact-sources";
-import { courseGroups } from "@/lib/colleges/courses";
-import { examSlug, examsInUse } from "@/lib/colleges/exams";
-import { lowestFee, matchesName, QUERY_MAX, sortRows, type Sort } from "@/lib/colleges/finder";
+import { examSlug } from "@/lib/colleges/exams";
+import { lowestFee, matchesName, QUERY_MAX, sortRows } from "@/lib/colleges/finder";
+import { NO_FILTERS, PAGE, readList, writeList, type FilterKey, type ListState } from "@/lib/colleges/list-url";
 import { PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
-import SourceList from "./SourceList";
+import SourcesBox from "./SourcesBox";
 import s from "./colleges.module.css";
 
-type Filters = { state: string; type: string; stream: string; level: string; course: string; exam: string };
 const ANY = "";
-const EMPTY: Filters = { state: ANY, type: ANY, stream: ANY, level: ANY, course: ANY, exam: ANY };
-const FILTERS: { key: keyof Filters; label: string; all: string }[] = [
+const FILTERS: { key: FilterKey; label: string; all: string }[] = [
   { key: "state", label: "State", all: "All states" },
   { key: "type", label: "College type", all: "All types" },
   { key: "stream", label: "Stream", all: "All streams" },
@@ -25,64 +23,50 @@ const FILTERS: { key: keyof Filters; label: string; all: string }[] = [
   { key: "course", label: "Course", all: "All courses" },
   { key: "exam", label: "Entrance exam", all: "Any exam" },
 ];
-/** Colleges shown at first, and added by each "Show more" */
-const PAGE = 20;
 type Opt = { value: string; label: string };
-const plain = (values: string[]): Opt[] => values.map((v) => ({ value: v, label: v }));
+export type ListOptions = Record<FilterKey, Opt[]>;
 
-const options = (values: (string | null)[]) => [...new Set(values.filter((v): v is string => !!v))].sort();
-
-// The name search is kept in the URL (?q=), so a shared link or a reload shows the same list.
+// Everything the list shows (search, filters, order, how many, colleges to compare) is kept in the URL, so Back,
+// a reload or a shared link shows the same list (lib/colleges/list-url.ts).
 // Filters work on the verified data already on the page (no request per change).
 // Stream, level, course and entrance exam match when one course of the college has all the chosen ones.
-// Course (course_id) and exam (exam page slug) can be preset from the URL (?course=bca&exam=jee-main).
-export default function CollegeFinder({
-  colleges,
-  initialState = ANY,
-  initialCompare = [],
-  initialCourse = ANY,
-  initialExam = ANY,
-  initialQuery = "",
-}: {
-  colleges: CollegeView[];
-  initialState?: string;
-  initialCompare?: string[];
-  initialCourse?: string;
-  initialExam?: string;
-  initialQuery?: string;
-}) {
-  const [f, setF] = useState<Filters>({ ...EMPTY, state: initialState, course: initialCourse, exam: initialExam });
-  const [q, setQ] = useState(initialQuery);
-  const [sort, setSort] = useState<Sort>("name");
-  const [limit, setLimit] = useState(PAGE);
+export default function CollegeFinder({ colleges, options: opts }: { colleges: ListCollege[]; options: ListOptions }) {
+  const params = useSearchParams();
+  const read = () =>
+    readList(params, {
+      filter: (key, value) => opts[key].some((o) => o.value === value),
+      college: (slug) => colleges.some((c) => c.slug === slug),
+    });
+  const [list, setList] = useState<ListState>(read);
+  const { filters: f, q, sort, limit, compare: picked } = list;
   const sheetRef = useRef<HTMLDialogElement>(null);
-  // Colleges picked to compare: kept in the URL (?compare=a,b) only, so a reload or shared link keeps them
-  const [picked, setPicked] = useState<string[]>(initialCompare);
-  const savePicked = (next: string[]) => {
-    setPicked(next);
-    const url = new URL(window.location.href);
-    if (next.length) url.searchParams.set("compare", next.join(","));
-    else url.searchParams.delete("compare");
-    window.history.replaceState(null, "", url.pathname + url.search);
+
+  // The URL changed without us (e.g. "Colleges" in the menu): show what it says. Our own changes reach the URL a
+  // moment later (writing), and must not undo what was typed meanwhile. Done while rendering, like Navbar's menu.
+  const urlNow = params.toString();
+  const [seen, setSeen] = useState(urlNow);
+  const [writing, setWriting] = useState(false);
+  if (urlNow !== seen) {
+    setSeen(urlNow);
+    if (!writing) setList(read());
+    else if (new URLSearchParams(writeList(urlNow, list)).toString() === urlNow) setWriting(false);
+  }
+
+  const update = (change: Partial<ListState>) => {
+    const next = { ...list, ...change };
+    setList(next);
+    const query = writeList(window.location.search, next);
+    if (query === window.location.search) return;
+    setWriting(true);
+    window.history.replaceState(null, "", window.location.pathname + query);
   };
+
   const togglePick = (slug: string) =>
-    savePicked(picked.includes(slug) ? picked.filter((x) => x !== slug) : [...picked, slug].slice(0, COMPARE_MAX));
+    update({ compare: picked.includes(slug) ? picked.filter((x) => x !== slug) : [...picked, slug].slice(0, COMPARE_MAX) });
   const pickedNames = picked.map((slug) => {
     const c = colleges.find((x) => x.slug === slug);
     return c ? (c.shortName ?? c.name) : null;
   });
-
-  const opts = useMemo(
-    (): Record<keyof Filters, Opt[]> => ({
-      state: plain(options(colleges.map((c) => c.state))),
-      type: plain(options(colleges.map((c) => c.type))),
-      stream: plain(options(colleges.flatMap((c) => c.courses.map((k) => k.stream)))),
-      level: plain(options(colleges.flatMap((c) => c.courses.map((k) => k.level)))),
-      course: courseGroups(colleges).map((g) => ({ value: g.id, label: g.label })),
-      exam: examsInUse(colleges).map((e) => ({ value: e.slug, label: e.name })),
-    }),
-    [colleges],
-  );
 
   const courseFilters = f.stream || f.level || f.course || f.exam;
   const rows = sortRows(
@@ -110,31 +94,14 @@ export default function CollegeFinder({
   const countText = `${rows.length} ${rows.length === 1 ? "college" : "colleges"}`;
 
   // Any new search, filter or order starts again from the first 20
-  const change = (key: keyof Filters, value: string) => {
-    setF({ ...f, [key]: value });
-    setLimit(PAGE);
-  };
-  const clearFilters = () => {
-    setF(EMPTY);
-    setLimit(PAGE);
-  };
-  const search = (value: string) => {
-    setQ(value);
-    setLimit(PAGE);
-    const url = new URL(window.location.href);
-    if (value.trim()) url.searchParams.set("q", value.trim());
-    else url.searchParams.delete("q");
-    window.history.replaceState(null, "", url.pathname + url.search);
-  };
-  const clearAll = () => {
-    clearFilters();
-    search("");
-  };
+  const change = (key: FilterKey, value: string) => update({ filters: { ...f, [key]: value }, limit: PAGE });
+  const clearFilters = () => update({ filters: NO_FILTERS, limit: PAGE });
+  const clearAll = () => update({ filters: NO_FILTERS, q: "", limit: PAGE });
 
   // Keyboard and screen-reader users carry on at the first newly shown college
   const showMore = () => {
     const next = rows[limit]?.college.slug;
-    setLimit(limit + PAGE);
+    update({ limit: limit + PAGE });
     requestAnimationFrame(() => document.getElementById(`c-${next}`)?.focus({ preventScroll: true }));
   };
 
@@ -178,8 +145,8 @@ export default function CollegeFinder({
               maxLength={QUERY_MAX}
               autoComplete="off"
               enterKeyHint="search"
-              placeholder="Search by college name"
-              onChange={(e) => search(e.target.value)}
+              placeholder="Search by name or city"
+              onChange={(e) => update({ q: e.target.value, limit: PAGE })}
             />
           </form>
           <button type="button" className={`${s.btn} ${s.btnOut} ${s.filterBtn}`} aria-haspopup="dialog" onClick={() => sheetRef.current?.showModal()}>
@@ -191,10 +158,7 @@ export default function CollegeFinder({
             <select
               id="college-sort"
               value={sort}
-              onChange={(e) => {
-                setSort(e.target.value === "fee" ? "fee" : "name");
-                setLimit(PAGE);
-              }}
+              onChange={(e) => update({ sort: e.target.value === "fee" ? "fee" : "name", limit: PAGE })}
             >
               <option value="name">Name (A–Z)</option>
               <option value="fee">Fee (low to high)</option>
@@ -295,20 +259,7 @@ export default function CollegeFinder({
                       />
                       Compare<span className="sr-only"> {c.name}</span>
                     </label>
-                    <details className={s.srcBox}>
-                      <summary>
-                        Sources<span className="sr-only"> for {c.name}</span>
-                      </summary>
-                      <SourceList
-                        className={s.rcSources}
-                        college={c}
-                        items={[
-                          ...factSources(c, ["type", "year", "approval", "naac", "location"]),
-                          ...c.courses.filter((k) => k.entranceExams.length).map((k) => ({ label: "Entrance exams", src: k.src.exams })),
-                          { label: "Fee", src: fee?.src ?? null },
-                        ]}
-                      />
-                    </details>
+                    <SourcesBox college={c} feeCourse={fee?.course.courseId ?? null} />
                   </div>
                 </li>
               );
@@ -367,7 +318,7 @@ export default function CollegeFinder({
             <span>{pickedNames.filter(Boolean).join(", ")}</span>
           </p>
           <div className={s.cmpBarAct}>
-            <button type="button" className={`${s.btn} ${s.btnOutDark}`} onClick={() => savePicked([])}>
+            <button type="button" className={`${s.btn} ${s.btnOutDark}`} onClick={() => update({ compare: [] })}>
               Clear
             </button>
             {picked.length >= COMPARE_MIN ? (

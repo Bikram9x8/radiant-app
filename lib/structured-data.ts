@@ -13,7 +13,7 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 /** What UrNextMove is: the same words as the homepage meta description (app/page.tsx uses this constant) */
 export const SITE_DESCRIPTION =
-  "Compare colleges in Punjab and Tricity, check entrance exams and follow the latest admission updates. Every fact links to its official source.";
+  "Compare colleges in Punjab, Haryana, Delhi and Chandigarh, check entrance exams and follow admission updates. Every fact links to its official source.";
 
 /** The organisation behind the site. sameAs is left out: there are no official social profiles yet. */
 export function organization(): JsonLdNode {

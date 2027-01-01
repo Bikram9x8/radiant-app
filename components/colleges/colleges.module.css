@@ -14,8 +14,13 @@
 }
 
 .page :where(a, button, select, input, summary):focus-visible {
-  outline: 3px solid var(--coral);
+  outline: 3px solid var(--teal);
   outline-offset: 2px;
+}
+
+/* On the dark band and the compare bar the ring is light */
+.page :where(.cband, .cmpBar) :where(a, button, summary):focus-visible {
+  outline-color: var(--tint-teal-strong);
 }
 
 .wrap {
@@ -81,13 +86,14 @@
   cursor: default;
 }
 
+/* --coral is too light behind white text (2.8:1); --coral-text gives 5.2:1 */
 .btnPri {
-  background: var(--coral);
+  background: var(--coral-text);
   color: #ffffff;
 }
 
 .btnPri:hover {
-  background: var(--coral-text);
+  background: var(--coral-dark);
 }
 
 .btnDark {
@@ -268,7 +274,7 @@
   width: 100%;
   min-height: 44px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: 10px;
   background: #ffffff;
   color: var(--ink);
@@ -402,6 +408,26 @@
   content: "–";
 }
 
+/* While the sources load, or when they can't */
+.srcNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.srcRetry {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--teal-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 /* Under the courses table, with the same dashed line as the other source lists */
 .srcSec {
   margin-top: 14px;
@@ -431,7 +457,7 @@
   align-items: center;
   min-height: 48px;
   padding: 0 12px;
-  border: 1.5px solid var(--btn-line);
+  border: 1.5px solid var(--field-line);
   border-radius: 12px;
   background: #ffffff;
   color: var(--muted);
@@ -460,7 +486,7 @@
 }
 
 .nameSearch:focus-within {
-  outline: 3px solid var(--coral);
+  outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
 
@@ -484,7 +510,7 @@
 .sort select {
   min-height: 48px;
   padding: 0 10px;
-  border: 1.5px solid var(--btn-line);
+  border: 1.5px solid var(--field-line);
   border-radius: 12px;
   background: #ffffff;
   color: var(--ink);

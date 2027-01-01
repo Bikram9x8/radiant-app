@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lowestFee } from "./finder";
+import { courseFee, lowestFee as lowest } from "./finder";
 import { feeLines } from "./format";
 import { nursingFacts, nursingFaq, nursingFeeText, nursingRows } from "./nursing";
 import { isPunjabRate, PUNJAB_FEE_URL } from "./regulated-fee";
@@ -15,6 +15,8 @@ const course = (fee: number | null, url: string | null): CourseView => ({
 });
 const college = (slug: string, type: string, k: CourseView, state = "Punjab") =>
   ({ slug, name: slug, shortName: null, type, city: null, district: null, state, approvedBy: [], src: {}, courses: [k] }) as unknown as CollegeView;
+
+const lowestFee = (list: CourseView[]) => lowest(list.map((k) => ({ fee: courseFee(k)?.shown ?? null })));
 
 const govt = college("g", "Government", course(51000, PUNJAB_FEE_URL));
 const priv = college("p", "Private", course(63800, PUNJAB_FEE_URL));

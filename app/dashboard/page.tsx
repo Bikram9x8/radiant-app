@@ -85,6 +85,7 @@ if (user.role === "STUDENT") {
     // VERIFIED colleges. Without it the dashboard shows the homepage's sample pass, as the homepage does.
     const collegesLive = process.env.NEXT_PUBLIC_SHOW_COLLEGES === "true";
     const colleges = collegesLive ? await (await import("@/lib/colleges/data")).verifiedColleges() : null;
+    const finder = colleges ? (await import("@/lib/colleges/list-view")).finderProps(colleges) : null;
     const CollegeFinderPass = collegesLive ? (await import("@/components/landing/CollegeFinderPass")).default : null;
 
     return (
@@ -93,7 +94,7 @@ if (user.role === "STUDENT") {
         applications={studentProfile?.applications ?? []}
         careerTest={SHOW_CAREER_TEST ? <CareerTestCard userId={user.id} /> : undefined}
         myTests={myTestsOn() ? <MyTestsCard userId={user.id} /> : undefined}
-        finder={CollegeFinderPass && colleges ? <CollegeFinderPass colleges={colleges} /> : undefined}
+        finder={CollegeFinderPass && finder ? <CollegeFinderPass {...finder} /> : undefined}
       />
     );
   }

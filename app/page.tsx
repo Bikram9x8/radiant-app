@@ -15,6 +15,7 @@ import JoinBanner from "@/components/landing/JoinBanner";
 import RevealOnScroll from "@/components/landing/RevealOnScroll";
 import AdSlot, { ADS_ENABLED } from "@/components/AdSlot";
 import { SHOW_ABROAD, SHOW_SCHOOL } from "@/lib/features";
+import { SHOW_CAREER_TEST } from "@/lib/career-test/switches";
 import { getCountry } from "@/lib/abroad";
 import { notSchoolWhere } from "@/lib/school-posts";
 import { endedTestWhere } from "@/lib/test-posts";
@@ -54,8 +55,9 @@ export default async function Home() {
   // colleges. Written on process.env itself so the bundler drops the finder's client code while it is off.
   const collegesLive = process.env.NEXT_PUBLIC_SHOW_COLLEGES === "true";
   const colleges = collegesLive ? await (await import("@/lib/colleges/data")).verifiedColleges() : null;
-  // Exams that have a college page, for the exam band's links (only while Colleges is live)
-  const liveExams = colleges ? (await import("@/lib/colleges/exams")).examsInUse(colleges).map((e) => e.slug) : null;
+  // The finder runs in the browser: finderProps holds only what it filters on and shows
+  const finder = colleges ? (await import("@/lib/colleges/list-view")).finderProps(colleges) : null;
+  const liveExams = finder?.exams.map((e) => e.slug) ?? null;
   const CollegeFinderPass = collegesLive ? (await import("@/components/landing/CollegeFinderPass")).default : null;
 
   // Study Abroad words for the ticker: only verified countries, none while it is switched off
@@ -63,13 +65,18 @@ export default async function Home() {
     ? [getCountry("uk") && "Study in UK", getCountry("canada") && "Study in Canada"].filter((w): w is string => typeof w === "string")
     : [];
 
+  // With Colleges on, the ticker names only courses and exams that checked colleges have
+  const tickerWords = finder
+    ? [...finder.courses.map((c) => c.label), ...finder.exams.map((e) => e.name), ...(SHOW_CAREER_TEST ? ["Career test"] : [])]
+    : undefined;
+
   return (
     <div className={`${s.landing} flex-1`}>
       {/* JSON-LD: who runs the site and its search (static, the same for every visitor) */}
       <JsonLd nodes={[organization(), website()]} />
-      <Hero finder={CollegeFinderPass && colleges ? <CollegeFinderPass colleges={colleges} /> : undefined} />
+      <Hero finder={CollegeFinderPass && finder ? <CollegeFinderPass {...finder} /> : undefined} />
       <CampusScene />
-      <Ticker extra={abroadWords} />
+      <Ticker words={tickerWords} extra={abroadWords} />
 
       {colleges && liveExams ? (
         <>
