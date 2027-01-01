@@ -21,3 +21,8 @@ export const SHOW_COLLEGES = process.env.NEXT_PUBLIC_SHOW_COLLEGES === "true";
 // returns 404 and the homepage has no panel. Only VERIFIED items whose deadline has not passed are shown.
 // Never set it in env files; turn it on in the hosting environment and redeploy.
 export const SHOW_UPDATES = process.env.NEXT_PUBLIC_SHOW_UPDATES === "true";
+
+// "Continue with Google" on the login and sign-up forms. OFF unless explicitly "true". Turn it on only after
+// GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in the hosting environment (lib/auth.ts adds the Google
+// provider only when both are there), then redeploy. Google accounts are always students.
+export const SHOW_GOOGLE_SIGNIN = process.env.NEXT_PUBLIC_SHOW_GOOGLE_SIGNIN === "true";

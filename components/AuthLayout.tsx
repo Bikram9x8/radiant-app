@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { IconCheck } from "@tabler/icons-react";
-import { SHOW_SCHOOL } from "@/lib/features";
 
 // Shared look for the login and signup pages (Phase 2 calm style): tinted illustration panel on
 // the left (a short banner on phones) and a white form card on the right.
@@ -13,18 +12,17 @@ export const authPanels = {
     background: "var(--tint-teal)",
     heading: "Find colleges, check entrance exams and take the free career test.",
     benefits: [
-      // No "Class 12" while School Education is switched off (lib/features.ts)
-      SHOW_SCHOOL ? "Free Class 12 and entrance exam practice tests" : "Free entrance exam practice tests",
-      "Latest internships and openings, checked at the source",
-      "Track your progress and applications",
+      "Free career test and entrance exam practice",
+      "Colleges checked at the official source",
+      "Save your results and compare colleges",
     ],
   },
   signup: {
     background: "var(--tint-peach)",
     heading: "Your free account takes less than a minute.",
     benefits: [
-      "No fees — practice tests are free",
-      "Apply to internships in a few clicks",
+      "Free to join",
+      "Save your career test result to your account",
       "Pick up where you left off on any device",
     ],
   },

@@ -103,6 +103,7 @@ model StudentProfile {
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   fullName      String
+  classLevel    String?  // "Which class are you in?": a value from lib/student-class.ts; null for older accounts
   phone         String?
   college       String?
   degree        String?
