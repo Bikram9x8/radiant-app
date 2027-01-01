@@ -38,20 +38,20 @@ export async function POST(req: Request) {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
+    // The login and its profile are saved in one step: if either fails, neither is kept, so the person can try again
     const user = await prisma.user.create({
       data: {
         email,
         passwordHash,
         role,
         status: role === "COMPANY" ? "PENDING" : "APPROVED",
+        ...(role === "STUDENT"
+          ? { studentProfile: { create: { fullName: fullName || "", classLevel } } }
+          : { companyProfile: { create: { companyName: companyName || "" } } }),
       },
     });
 
     if (role === "STUDENT") {
-      await prisma.studentProfile.create({
-        data: { userId: user.id, fullName: fullName || "", classLevel },
-      });
-
       await sendEmail({
         to: user.email,
         subject: "Welcome to UrNextMove!",
@@ -61,10 +61,6 @@ export async function POST(req: Request) {
           <p>You now have free access to ${SHOW_SCHOOL ? "Class 12 and entrance exam practice tests" : "entrance exam practice tests"}, study material, and career tools.</p>
           <p><a href="https://app.radianteducareer.com/login">Log in and get started →</a></p>
         `,
-      });
-    } else if (role === "COMPANY") {
-      await prisma.companyProfile.create({
-        data: { userId: user.id, companyName: companyName || "" },
       });
     }
 
