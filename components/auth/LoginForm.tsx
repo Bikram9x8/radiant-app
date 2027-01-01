@@ -4,18 +4,32 @@ import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { PasswordField, authButton, authInput, authLabel, authLink } from "@/components/AuthLayout";
 import AuthLink from "@/components/auth/AuthLink";
+import GoogleButton from "@/components/auth/GoogleButton";
 import { useToast } from "@/components/Toast";
 import { safeReturnTo, withReturnTo } from "@/lib/return-to";
+
+// A message for the login page's ?error= (set by NextAuth after a Google sign-in that didn't go through)
+function googleError(code: string | null): string {
+  if (!code) return "";
+  if (code === "UseEmailLogin") return "This email has a company or admin account. Please log in with your email and password.";
+  return "Google sign-in didn't work. Please try again, or log in with your email and password.";
+}
 
 // returnTo: the page to go back to after login (a page that asked for it, the page the header's "Log in"
 // was clicked on, or middleware's callbackUrl). Without one, students go to the homepage and other roles
 // (admin, company) to /dashboard as before.
-export default function LoginForm({ returnTo: rawReturnTo = null }: { returnTo?: string | null }) {
+export default function LoginForm({
+  returnTo: rawReturnTo = null,
+  error: errorCode = null,
+}: {
+  returnTo?: string | null;
+  error?: string | null;
+}) {
   const returnTo = safeReturnTo(rawReturnTo);
   const router = useRouter();
   const { showToast } = useToast();
   const [form, setForm] = useState({ email: "", password: "" });
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => googleError(errorCode));
   const [loading, setLoading] = useState(false);
   const uid = useId();
 
@@ -44,6 +58,7 @@ export default function LoginForm({ returnTo: rawReturnTo = null }: { returnTo?:
         Welcome <span className="font-serif font-normal normal-case italic text-teal">back</span>
       </h1>
       <p className="mt-1 mb-6 text-sm text-muted">Log in to continue learning.</p>
+      <GoogleButton returnTo={returnTo} />
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
           <label htmlFor={`${uid}-login-email`} className={authLabel}>

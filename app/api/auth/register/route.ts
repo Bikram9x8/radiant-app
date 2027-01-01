@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { SHOW_SCHOOL } from "@/lib/features";
+import { isClassLevel } from "@/lib/student-class";
 
 // Only these roles can be chosen at sign-up. ADMIN (or anything else) is never accepted here.
 const SIGNUP_ROLES = ["STUDENT", "COMPANY"] as const;
@@ -15,7 +16,7 @@ function isSignupRole(value: unknown): value is SignupRole {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { email, password, role, fullName, companyName } = body;
+    const { email, password, role, fullName, companyName, classLevel } = body;
 
     if (!email || !password || !role) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -23,6 +24,11 @@ export async function POST(req: Request) {
 
     if (!isSignupRole(role)) {
       return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+    }
+
+    // Students say which class they are in; nothing else is accepted
+    if (role === "STUDENT" && !isClassLevel(classLevel)) {
+      return NextResponse.json({ error: "Please choose which class you are in" }, { status: 400 });
     }
 
     const existing = await prisma.user.findUnique({ where: { email } });
@@ -43,7 +49,7 @@ export async function POST(req: Request) {
 
     if (role === "STUDENT") {
       await prisma.studentProfile.create({
-        data: { userId: user.id, fullName: fullName || "" },
+        data: { userId: user.id, fullName: fullName || "", classLevel },
       });
 
       await sendEmail({
