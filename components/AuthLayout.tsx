@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IconCheck } from "@tabler/icons-react";
+import { PasswordRules } from "@/components/auth/fields";
 
 // Shared look for the login and signup pages (Phase 2 calm style): tinted illustration panel on
 // the left (a short banner on phones) and a white form card on the right.
@@ -87,7 +88,7 @@ export function AuthBenefits({ variant, className }: { variant: "login" | "signu
   );
 }
 
-// Password input with a Show/Hide toggle
+// Password input with a Show/Hide toggle; with minLength (sign-up) also the rule, ticked once it is met
 export function PasswordField({
   id,
   value,
@@ -118,6 +119,7 @@ export function PasswordField({
           onChange={(e) => onChange(e.target.value)}
           required
           minLength={minLength}
+          aria-describedby={minLength ? `${id}-rules` : undefined}
         />
         <button
           type="button"
@@ -130,6 +132,7 @@ export function PasswordField({
           {show ? "Hide" : "Show"}
         </button>
       </div>
+      {minLength && <PasswordRules id={`${id}-rules`} value={value} min={minLength} />}
     </div>
   );
 }

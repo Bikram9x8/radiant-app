@@ -2,7 +2,8 @@
 import { useId, useState } from "react";
 import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { PasswordField, authButton, authInput, authLabel, authLink } from "@/components/AuthLayout";
+import { PasswordField, authButton, authLink } from "@/components/AuthLayout";
+import { CheckedField, emailProblem } from "@/components/auth/fields";
 import AuthLink from "@/components/auth/AuthLink";
 import GoogleButton from "@/components/auth/GoogleButton";
 import { useToast } from "@/components/Toast";
@@ -59,21 +60,19 @@ export default function LoginForm({
       </h1>
       <p className="mt-1 mb-6 text-sm text-muted">Log in to continue learning.</p>
       <GoogleButton returnTo={returnTo} />
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div>
-          <label htmlFor={`${uid}-login-email`} className={authLabel}>
-            Email
-          </label>
-          <input
-            id={`${uid}-login-email`}
-            type="email"
-            autoComplete="email"
-            className={authInput}
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            required
-          />
-        </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <CheckedField id={`${uid}-login-email`} label="Email" value={form.email} problem={emailProblem(form.email)}>
+          {(control) => (
+            <input
+              {...control}
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              required
+            />
+          )}
+        </CheckedField>
         <PasswordField
           id={`${uid}-login-password`}
           autoComplete="current-password"

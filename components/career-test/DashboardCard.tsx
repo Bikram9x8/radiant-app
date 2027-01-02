@@ -2,12 +2,13 @@ import Link from "next/link";
 import { TYPES, TYPE_ORDER, type TypeKey } from "@/lib/career-test/data";
 import { deleteMyCareerTestResults } from "@/lib/career-test/actions";
 import { lastAttempt, savingOn } from "@/lib/career-test/server";
+import HoldToDelete from "@/components/HoldToDelete";
 import s from "@/components/landing/landing.module.css";
 import d from "@/app/dashboard/dashboard.module.css";
 
 // "My career test" on the student dashboard (only while the career test is switched on), in the homepage's
 // career-block style. Shows the last saved result (its two types highlighted in the six-type grid), a link to
-// view and download it, the retake date and "Delete my result". While saving is off, or if nothing is saved,
+// view and download it, the retake date and "Hold to delete". While saving is off, or if nothing is saved,
 // it links to the test.
 const fmt = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -46,11 +47,12 @@ export default async function DashboardCard({ userId }: { userId: string }) {
                     Retake the test
                   </Link>
                 )}
-                <form action={deleteMyCareerTestResults}>
-                  <button type="submit" className={`${s.btn} ${s.out}`}>
-                    Delete my result
-                  </button>
-                </form>
+                <HoldToDelete
+                  name="your career test result"
+                  onDelete={deleteMyCareerTestResults}
+                  className={`${s.btn} ${s.out}`}
+                  confirmClassName={`${s.btn} ${s.pri}`}
+                />
               </div>
               <p className={d.careerNote}>Only you can see your result. Deleting it removes it for good.</p>
             </>

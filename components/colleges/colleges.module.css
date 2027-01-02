@@ -19,7 +19,7 @@
 }
 
 /* On the dark band and the compare bar the ring is light */
-.page :where(.cband, .cmpBar) :where(a, button, summary):focus-visible {
+.page :where(.cband, .tray) :where(a, button, summary):focus-visible {
   outline-color: var(--tint-teal-strong);
 }
 
@@ -408,7 +408,19 @@
   content: "–";
 }
 
-/* While the sources load, or when they can't */
+/* Grey lines as tall as the source lines that replace them */
+.srcSkel li {
+  display: flex;
+  align-items: center;
+  height: 19.5px;
+}
+
+.srcSkel span {
+  width: min(100%, 420px);
+  height: 12px;
+}
+
+/* When the sources can't load */
 .srcNote {
   margin: 0;
   color: var(--muted);
@@ -971,16 +983,15 @@ html:has(.sheet[open]) {
   cursor: default;
 }
 
-.cmpBar {
+.tray {
   position: sticky;
   bottom: 12px;
   z-index: 5;
-  display: flex;
+  display: grid;
   grid-column: 1 / -1;
-  flex-wrap: wrap;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 10px 16px;
   align-items: center;
-  justify-content: space-between;
   padding: 12px 16px;
   border-radius: 16px;
   background: var(--ink);
@@ -988,29 +999,73 @@ html:has(.sheet[open]) {
   box-shadow: 0 18px 40px -20px rgb(15 46 51 / 0.6);
 }
 
-.cmpBar p {
-  display: grid;
-  margin: 0;
-  min-width: 0;
+/* A card reached with the keyboard stops above the tray, not behind it */
+.results :is(a, input, summary, button),
+.moreRow .btn {
+  scroll-margin-bottom: 150px;
 }
 
-.cmpBar p span {
+.trayCount {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.trayChips {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trayChips li {
+  flex: 0 1 auto;
+  min-width: 0;
+  animation: trayChip 0.2s ease-out;
+}
+
+.trayChips button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tint-teal);
+  color: var(--teal-dark);
+  font: 700 14px var(--font-figtree), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.trayChips svg {
+  flex: none;
+}
+
+.trayName {
   overflow: hidden;
-  color: #cfe7e5;
-  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cmpBarAct {
+.trayAct {
   display: flex;
   gap: 8px;
   align-items: center;
 }
 
-.cmpHint {
-  color: #cfe7e5;
-  font-size: 14px;
+.trayAct button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@keyframes trayChip {
+  from {
+    transform: translateY(10px);
+  }
 }
 
 /* ---------- Compare page ---------- */
@@ -1228,8 +1283,35 @@ html:has(.sheet[open]) {
     padding: 10px;
   }
 
-  .cmpBar {
+  /* Count and buttons on one row, the chips under them */
+  .tray {
     bottom: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 8px;
+    padding: 10px 12px;
+  }
+
+  .trayCount {
+    font-size: 14px;
+  }
+
+  .trayAct .btn {
+    padding: 0 12px;
+  }
+
+  .trayChips {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 6px;
+  }
+
+  .trayChips button {
+    padding: 0 10px;
+  }
+
+  /* Most source lines take two rows here */
+  .srcSkel li {
+    height: 39px;
   }
 
   .sec {
@@ -1291,5 +1373,9 @@ html:has(.sheet[open]) {
   .btn,
   .rc {
     transition: none;
+  }
+
+  .trayChips li {
+    animation: none;
   }
 }

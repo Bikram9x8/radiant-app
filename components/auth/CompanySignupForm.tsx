@@ -1,7 +1,8 @@
 "use client";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PasswordField, authButton, authInput, authLabel, authLink } from "@/components/AuthLayout";
+import { PasswordField, authButton, authLink } from "@/components/AuthLayout";
+import { CheckedField, emailProblem, PASSWORD_MIN } from "@/components/auth/fields";
 import AuthLink from "@/components/auth/AuthLink";
 import { useToast } from "@/components/Toast";
 
@@ -38,44 +39,40 @@ export default function CompanySignupForm() {
         Create a <span className="font-serif font-normal normal-case italic text-teal">company</span> account
       </h1>
       <p className="mt-1 mb-6 text-sm text-muted">It only takes a minute to get started.</p>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <p className="rounded-xl border border-[#f5e3a3] bg-(--tint-sand) px-4 py-3 text-sm text-[#7c4a03]">
           Company accounts are checked by our team before you can post.
         </p>
-        <div>
-          <label htmlFor={`${uid}-signup-companyName`} className={authLabel}>
-            Company name
-          </label>
-          <input
-            id={`${uid}-signup-companyName`}
-            type="text"
-            autoComplete="organization"
-            className={authInput}
-            value={form.companyName}
-            onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor={`${uid}-signup-email`} className={authLabel}>
-            Email
-          </label>
-          <input
-            id={`${uid}-signup-email`}
-            type="email"
-            autoComplete="email"
-            className={authInput}
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            required
-          />
-        </div>
+        <CheckedField id={`${uid}-signup-companyName`} label="Company name" value={form.companyName} problem={form.companyName.trim() ? "" : "Enter your company name"}>
+          {(control) => (
+            <input
+              {...control}
+              type="text"
+              autoComplete="organization"
+              value={form.companyName}
+              onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+              required
+            />
+          )}
+        </CheckedField>
+        <CheckedField id={`${uid}-signup-email`} label="Email" value={form.email} problem={emailProblem(form.email)}>
+          {(control) => (
+            <input
+              {...control}
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              required
+            />
+          )}
+        </CheckedField>
         <PasswordField
           id={`${uid}-signup-password`}
           autoComplete="new-password"
           value={form.password}
           onChange={(password) => setForm({ ...form, password })}
-          minLength={6}
+          minLength={PASSWORD_MIN}
         />
         {error && (
           <p role="alert" className="text-sm text-red-700">

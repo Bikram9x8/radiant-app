@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { IconAdjustmentsHorizontal, IconSearch, IconX } from "@tabler/icons-react";
-import { COMPARE_MAX, COMPARE_MIN, comparePath } from "@/lib/colleges/compare";
+import { COMPARE_MAX } from "@/lib/colleges/compare";
 import type { ListCollege } from "@/lib/colleges/list-view";
 import { COURSES_SOON, place } from "@/lib/colleges/format";
 import { examSlug } from "@/lib/colleges/exams";
 import { lowestFee, matchesName, QUERY_MAX, sortRows } from "@/lib/colleges/finder";
 import { NO_FILTERS, PAGE, readList, writeList, type FilterKey, type ListState } from "@/lib/colleges/list-url";
 import { PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
+import CompareTray from "./CompareTray";
 import SourcesBox from "./SourcesBox";
 import s from "./colleges.module.css";
 
@@ -63,10 +64,6 @@ export default function CollegeFinder({ colleges, options: opts }: { colleges: L
 
   const togglePick = (slug: string) =>
     update({ compare: picked.includes(slug) ? picked.filter((x) => x !== slug) : [...picked, slug].slice(0, COMPARE_MAX) });
-  const pickedNames = picked.map((slug) => {
-    const c = colleges.find((x) => x.slug === slug);
-    return c ? (c.shortName ?? c.name) : null;
-  });
 
   const courseFilters = f.stream || f.level || f.course || f.exam;
   const rows = sortRows(
@@ -185,7 +182,7 @@ export default function CollegeFinder({ colleges, options: opts }: { colleges: L
           </ul>
         )}
 
-        <p className={s.count} aria-live="polite">
+        <p id="college-count" tabIndex={-1} className={s.count} aria-live="polite">
           {countText}
         </p>
         {sort === "fee" && rows.length > 0 && (
@@ -252,6 +249,7 @@ export default function CollegeFinder({ colleges, options: opts }: { colleges: L
                     </Link>
                     <label className={s.pick}>
                       <input
+                        id={`pick-${c.slug}`}
                         type="checkbox"
                         checked={picked.includes(c.slug)}
                         disabled={!picked.includes(c.slug) && picked.length >= COMPARE_MAX}
@@ -310,26 +308,10 @@ export default function CollegeFinder({ colleges, options: opts }: { colleges: L
       </dialog>
 
       {picked.length > 0 && (
-        <div className={s.cmpBar} role="region" aria-label="Compare">
-          <p aria-live="polite">
-            <b>
-              Compare {picked.length}/{COMPARE_MAX}
-            </b>
-            <span>{pickedNames.filter(Boolean).join(", ")}</span>
-          </p>
-          <div className={s.cmpBarAct}>
-            <button type="button" className={`${s.btn} ${s.btnOutDark}`} onClick={() => update({ compare: [] })}>
-              Clear
-            </button>
-            {picked.length >= COMPARE_MIN ? (
-              <Link className={`${s.btn} ${s.btnPri}`} href={comparePath(picked)}>
-                Compare now
-              </Link>
-            ) : (
-              <span className={s.cmpHint}>Pick {COMPARE_MIN - picked.length} more</span>
-            )}
-          </div>
-        </div>
+        <CompareTray
+          colleges={picked.map((slug) => colleges.find((c) => c.slug === slug)).filter((c): c is ListCollege => !!c)}
+          onChange={(compare) => update({ compare })}
+        />
       )}
     </div>
   );

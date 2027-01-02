@@ -1,7 +1,8 @@
 "use client";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PasswordField, authButton, authInput, authLabel, authLink } from "@/components/AuthLayout";
+import { PasswordField, authButton, authLink } from "@/components/AuthLayout";
+import { CheckedField, emailProblem, PASSWORD_MIN } from "@/components/auth/fields";
 import AuthLink from "@/components/auth/AuthLink";
 import GoogleButton from "@/components/auth/GoogleButton";
 import { useToast } from "@/components/Toast";
@@ -44,62 +45,56 @@ export default function StudentSignupForm({ returnTo: rawReturnTo = null }: { re
       </h1>
       <p className="mt-1 mb-6 text-sm text-muted">It only takes a minute to get started.</p>
       <GoogleButton returnTo={returnTo} />
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div>
-          <label htmlFor={`${uid}-signup-fullName`} className={authLabel}>
-            Full name
-          </label>
-          <input
-            id={`${uid}-signup-fullName`}
-            type="text"
-            autoComplete="name"
-            className={authInput}
-            value={form.fullName}
-            onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor={`${uid}-signup-email`} className={authLabel}>
-            Email
-          </label>
-          <input
-            id={`${uid}-signup-email`}
-            type="email"
-            autoComplete="email"
-            className={authInput}
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor={`${uid}-signup-classLevel`} className={authLabel}>
-            Which class are you in?
-          </label>
-          <select
-            id={`${uid}-signup-classLevel`}
-            className={authInput}
-            value={form.classLevel}
-            onChange={(e) => setForm({ ...form, classLevel: e.target.value })}
-            required
-          >
-            <option value="" disabled>
-              Choose one
-            </option>
-            {CLASS_LEVELS.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <CheckedField id={`${uid}-signup-fullName`} label="Full name" value={form.fullName} problem={form.fullName.trim() ? "" : "Enter your full name"}>
+          {(control) => (
+            <input
+              {...control}
+              type="text"
+              autoComplete="name"
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              required
+            />
+          )}
+        </CheckedField>
+        <CheckedField id={`${uid}-signup-email`} label="Email" value={form.email} problem={emailProblem(form.email)}>
+          {(control) => (
+            <input
+              {...control}
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              required
+            />
+          )}
+        </CheckedField>
+        <CheckedField id={`${uid}-signup-classLevel`} label="Which class are you in?" value={form.classLevel} problem={""}>
+          {(control) => (
+            <select
+              {...control}
+              value={form.classLevel}
+              onChange={(e) => setForm({ ...form, classLevel: e.target.value })}
+              required
+            >
+              <option value="" disabled>
+                Choose one
               </option>
-            ))}
-          </select>
-        </div>
+              {CLASS_LEVELS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </CheckedField>
         <PasswordField
           id={`${uid}-signup-password`}
           autoComplete="new-password"
           value={form.password}
           onChange={(password) => setForm({ ...form, password })}
-          minLength={6}
+          minLength={PASSWORD_MIN}
         />
         {error && (
           <p role="alert" className="text-sm text-red-700">
