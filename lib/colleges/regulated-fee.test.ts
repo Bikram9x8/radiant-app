@@ -48,7 +48,7 @@ test("nursing page: with Punjab rates the text states them; without, it still sa
     assert.match(text, /2 Punjab courses/);
     assert.match(text, /provisional/);
     assert.match(text, /1 other course shows/);
-    assert.match(text, /The remaining 1 says/);
+    assert.match(text, /Across all the states on this page, 1 other course shows a fee its college publishes and 1 says “Not available yet” \(1 in Punjab\)\./);
     assert.doesNotMatch(text, /most/);
   }
   const before = nursingFeeText(nursingFacts(nursingRows([own, none])));
@@ -76,7 +76,14 @@ test("nursing page: both states' rates are stated, and neither is counted as a c
   assert.match(text, /Haryana Government tuition is ₹20,000 a year at government colleges and ₹60,000 a year at private colleges/);
   assert.match(text, /2 Haryana courses show this rate/);
   assert.match(text, /1 other course shows/);
-  assert.match(text, /The remaining 1 says/);
+  assert.match(text, /Across all the states on this page, 1 other course shows .* and 1 says “Not available yet” \(1 in Punjab\)\./);
+});
+
+test("nursing page: courses without a fee are counted for the whole page, state by state", () => {
+  const hNone = { ...none, slug: "hn", state: "Haryana" };
+  const text = nursingFeeText(nursingFacts(nursingRows([priv, hPriv, none, hNone, { ...hNone, slug: "hn2" }])));
+  assert.match(text, /1 Haryana course shows this rate\. Across all the states on this page, 3 courses say “Not available yet” \(1 in Punjab and 2 in Haryana\)\.$/);
+  assert.doesNotMatch(text, /remaining/);
 });
 
 test("MM Mullana's fee keeps its fee sheet's words", () => {
