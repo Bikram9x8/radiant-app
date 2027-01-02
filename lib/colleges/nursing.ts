@@ -190,6 +190,8 @@ export type NursingFacts = {
   withFee: number;
   /** Each state government's tuition shown here: how many courses show it, its amounts by college type, its source */
   stateRates: { rate: StateRate; courses: number; amounts: string; src: SourceRef }[];
+  /** Courses with no fee yet, state by state, in the page's order */
+  noFee: { state: string; courses: number }[];
   girls: string[];
   /** The latest date any eligibility or exam fact here was checked (YYYY-MM-DD) */
   checked: string | null;
@@ -201,6 +203,15 @@ function stateRateFacts(rows: NursingRow[], rate: StateRate): NursingFacts["stat
   const amounts = [...byType.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([t, fee]) => `${inr(fee)} a year at ${t} colleges`);
   const latest = hits.map((r) => r.course.src.fee!).sort((a, b) => (a.checked ?? "").localeCompare(b.checked ?? "")).at(-1)!;
   return { rate, courses: hits.length, amounts: andList(amounts), src: latest };
+}
+
+function noFeeByState(rows: NursingRow[]): NursingFacts["noFee"] {
+  const none = rows.filter((r) => !feeLines(r.course).length);
+  const count = (state: string | null) => none.filter((r) => (r.college.state?.trim() || null) === state).length;
+  return [
+    ...nursingStates(none).map((state) => ({ state, courses: count(state) })),
+    ...(count(null) ? [{ state: "other places", courses: count(null) }] : []),
+  ];
 }
 
 export function nursingFacts(rows: NursingRow[]): NursingFacts {
@@ -218,6 +229,7 @@ export function nursingFacts(rows: NursingRow[]): NursingFacts {
     routes: admissionRoutes(rows),
     withFee: rows.filter((r) => feeLines(r.course).length > 0).length,
     stateRates: stateRatesOf(rows.map((r) => r.college)).map((rate) => stateRateFacts(rows, rate)),
+    noFee: noFeeByState(rows),
     girls: [...new Set(rows.filter((r) => girlsOnly(r.course)).map((r) => r.college.name))],
     checked: dates.at(-1) ?? null,
   };
@@ -266,13 +278,18 @@ export function nursingHits(rows: NursingRow[]): NursingHit[] {
 function stateRateText(f: NursingFacts): string {
   const own = f.withFee - f.stateRates.reduce((n, r) => n + r.courses, 0);
   const none = f.courses - f.withFee;
+  // These two counts cover every state on the page, so they say so: the sentence before them is about one state
+  const rest = [
+    own ? `${own} other ${own === 1 ? "course shows a fee its college publishes" : "courses show a fee their college publishes"}` : "",
+    none ? `${none} ${own ? "" : none === 1 ? "course " : "courses "}${none === 1 ? "says" : "say"} “Not available yet”` : "",
+  ].filter(Boolean);
+  const split = none && f.states.length > 1 ? ` (${nursingPlaces(f.noFee.map((x) => `${x.courses} in ${x.state}`), "and")})` : "";
   return [
     ...f.stateRates.flatMap((r) => [
       r.rate.about(r.amounts),
       `${r.courses} ${r.rate.state} ${r.courses === 1 ? "course shows" : "courses show"} this rate.`,
     ]),
-    own ? `${own} other ${own === 1 ? "course shows a fee its college publishes" : "courses show a fee their college publishes"}.` : "",
-    none ? `The remaining ${none} ${none === 1 ? "says" : "say"} “Not available yet”.` : "",
+    rest.length ? `${f.states.length > 1 ? "Across all the states on this page" : "On this page"}, ${rest.join(" and ")}${split}.` : "",
   ]
     .filter(Boolean)
     .join(" ");
