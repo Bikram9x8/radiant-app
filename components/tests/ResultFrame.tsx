@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import HoldToDelete from "@/components/HoldToDelete";
 import CompassLoading from "@/components/brand/CompassSpinner";
 import type { Answers, TestDef } from "@/lib/tests/engine";
 import { useTestProgress, writeProgress } from "@/lib/tests/progress";
@@ -20,7 +21,7 @@ export const fmtDate = (iso: string) =>
 // The frame shared by the result pages of the /tests tests (personality, study habits): where the answers come from
 // (the fixed sample answers with ?sample=1, a saved result opened from the dashboard, the answers on this device,
 // else the latest saved result), "No result yet", the buttons (print, counsellor, retake), saving to the account
-// and "Delete my saved result". The test's own result is drawn by `children(data)`.
+// and "Hold to delete" for the saved result. The test's own result is drawn by `children(data)`.
 export default function ResultFrame({
   def,
   path,
@@ -157,14 +158,12 @@ export default function ResultFrame({
         {saveEnabled && !isSample && accountHasResult && !deleted && (
           <p className={s.status}>
             Only you can see your saved result.{" "}
-            <button
-              type="button"
+            <HoldToDelete
+              name="your saved result"
+              onDelete={removeSaved}
               className={`${s.btn} ${s.btnQuiet}`}
-              style={{ minHeight: 44, marginLeft: 6 }}
-              onClick={() => void removeSaved()}
-            >
-              Delete my saved result
-            </button>
+              confirmClassName={`${s.btn} ${s.btnMain}`}
+            />
           </p>
         )}
       </div>

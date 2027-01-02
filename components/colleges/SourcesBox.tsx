@@ -35,8 +35,19 @@ export default function SourcesBox({ college, feeCourse }: { college: ListColleg
       <summary>
         Sources<span className="sr-only"> for {college.name}</span>
       </summary>
-      <div aria-live="polite">
-        {status === "loading" && <p className={s.srcNote}>Loading sources…</p>}
+      <div aria-live="polite" aria-busy={status === "loading"}>
+        {status === "loading" && (
+          <>
+            <p className="sr-only">Loading…</p>
+            <ul className={`${s.sources} ${s.rcSources} ${s.srcSkel}`} aria-hidden="true">
+              {Array.from({ length: Math.max(1, college.sourceLines) }, (_, i) => (
+                <li key={i}>
+                  <span className="skel" />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {status === "failed" && (
           <p className={s.srcNote}>
             The sources did not load.{" "}

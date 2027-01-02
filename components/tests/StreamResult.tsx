@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import HoldToDelete from "@/components/HoldToDelete";
 import CompassLoading from "@/components/brand/CompassSpinner";
 import {
   DISCLAIMER,
@@ -220,9 +221,12 @@ export default function StreamResult({
         {saveEnabled && !sample && accountHasResult && !deleted && (
           <p className={s.status}>
             Only you can see your saved result.{" "}
-            <button type="button" className={`${s.btn} ${s.btnQuiet}`} style={{ minHeight: 44, marginLeft: 6 }} onClick={() => void removeSaved()}>
-              Delete my saved result
-            </button>
+            <HoldToDelete
+              name="your saved result"
+              onDelete={removeSaved}
+              className={`${s.btn} ${s.btnQuiet}`}
+              confirmClassName={`${s.btn} ${s.btnMain}`}
+            />
           </p>
         )}
       </div>

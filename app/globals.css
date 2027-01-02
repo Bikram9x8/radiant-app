@@ -288,3 +288,23 @@ button:not(:disabled):active {
 .animate-huecycle {
   animation: none;
 }
+
+/* Grey placeholder shape while something loads; plain grey when reduced motion is asked for */
+.skel {
+  display: block;
+  border-radius: 8px;
+  background: #e7ecf0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skel {
+    background: linear-gradient(90deg, #e7ecf0 30%, #f4f7f9 50%, #e7ecf0 70%) 0 0 / 300% 100%;
+    animation: skel 1.4s linear infinite;
+  }
+
+  @keyframes skel {
+    from {
+      background-position: 100% 0;
+    }
+  }
+}

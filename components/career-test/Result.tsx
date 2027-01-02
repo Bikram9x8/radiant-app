@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import CompassLoading from "@/components/brand/CompassSpinner";
 import {
   AREAS,
   AREA_ORDER,
@@ -22,6 +21,7 @@ import { GUEST, useProgress, writeProgress } from "@/lib/career-test/progress";
 import { withReturnTo } from "@/lib/return-to";
 import GuestClaim from "./GuestClaim";
 import Report from "./Report";
+import ResultSkeleton from "./ResultSkeleton";
 import SaveBox from "./SaveBox";
 import s from "./career.module.css";
 
@@ -92,7 +92,7 @@ export default function Result({
   );
 
   if (!sample && !saved && progress === undefined)
-    return <CompassLoading label="Loading your result…" />;
+    return <ResultSkeleton />;
 
   if (!r || !data) {
     return (

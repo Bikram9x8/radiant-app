@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState } from "react";
-import { authButton, authInput, authLabel } from "@/components/AuthLayout";
+import { authButton } from "@/components/AuthLayout";
+import { CheckedField } from "@/components/auth/fields";
 import { CLASS_LEVELS } from "@/lib/student-class";
 
 // The one question after a first Google sign-in (app/welcome/page.tsx). Saved to the student's own profile.
@@ -36,27 +37,25 @@ export default function ClassStep({ returnTo }: { returnTo: string | null }) {
       </h1>
       <p className="mt-1 mb-6 text-sm text-muted">It helps us show you the right colleges, exams and tests.</p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div>
-          <label htmlFor={`${uid}-classLevel`} className={authLabel}>
-            Which class are you in?
-          </label>
-          <select
-            id={`${uid}-classLevel`}
-            className={authInput}
-            value={classLevel}
-            onChange={(e) => setClassLevel(e.target.value)}
-            required
-          >
-            <option value="" disabled>
-              Choose one
-            </option>
-            {CLASS_LEVELS.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
+        <CheckedField id={`${uid}-classLevel`} label="Which class are you in?" value={classLevel} problem={""}>
+          {(control) => (
+            <select
+              {...control}
+              value={classLevel}
+              onChange={(e) => setClassLevel(e.target.value)}
+              required
+            >
+              <option value="" disabled>
+                Choose one
               </option>
-            ))}
-          </select>
-        </div>
+              {CLASS_LEVELS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </CheckedField>
         {error && (
           <p role="alert" className="text-sm text-red-700">
             {error}
