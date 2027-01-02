@@ -6,7 +6,7 @@ import { absoluteUrl } from "@/lib/site";
 import { orgRef, type Crumb, type JsonLdNode } from "@/lib/structured-data";
 import { formatDate } from "@/lib/abroad/format";
 import { place, sourceName } from "./format";
-import { isPunjabRate, PUNJAB_FEE_TAG } from "./regulated-fee";
+import { stateRate, yearFeeLabel } from "./regulated-fee";
 import type { CollegeView, CourseView, SourceRef } from "./types";
 
 export type { Crumb };
@@ -67,10 +67,10 @@ function isoYears(y: number) {
 /** Fees exactly as the page shows them (per year / per semester / total), only with a fee source */
 function feeOffers(k: CourseView) {
   if (!k.src.fee) return [];
-  const punjab = isPunjabRate(k);
-  const year = `${k.feeYear ? `, ${k.feeYear}` : ""}${punjab ? `, ${PUNJAB_FEE_TAG}` : ""}`;
+  const rate = stateRate(k);
+  const year = `${k.feeYear ? `, ${k.feeYear}` : ""}${rate ? `, ${rate.tag}` : ""}`;
   const list: [number | null, string][] = [
-    [k.feePerYearInr, punjab ? "Tuition per year" : "Fee per year"],
+    [k.feePerYearInr, yearFeeLabel(k)],
     [k.feePerSemesterInr, k.feePerYearInr ? "Fee per semester" : "Fee per semester (1st year)"],
     [k.totalFeeInr, "Total fee for the course"],
   ];

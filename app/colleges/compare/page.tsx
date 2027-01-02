@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { SHOW_COLLEGES } from "@/lib/features";
 import { verifiedColleges } from "@/lib/colleges/data";
 import { COMPARE_MAX, COMPARE_MIN, comparePath, parseCompare } from "@/lib/colleges/compare";
-import { isPunjabRate, PUNJAB_FEE_NOTE, PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
+import { ownFeeNote, stateRate, stateRatesOf } from "@/lib/colleges/regulated-fee";
 import { feeLines, NOT_AVAILABLE, place, years } from "@/lib/colleges/format";
 import { formatDate } from "@/lib/abroad/format";
 import type { CollegeView, CourseView, SourceRef } from "@/lib/colleges/types";
@@ -88,6 +88,7 @@ const COURSE_ROWS: { label: string; cell: (k: CourseView) => Cell }[] = [
     label: "Fee",
     cell: (k) => {
       const fees = feeLines(k);
+      const rate = stateRate(k);
       return {
         value: fees.length
           ? fees.map((x) => (
@@ -96,7 +97,7 @@ const COURSE_ROWS: { label: string; cell: (k: CourseView) => Cell }[] = [
                 <small>
                   {x.label}
                   {k.feeYear ? `, ${k.feeYear}` : ""}
-                  {isPunjabRate(k) ? `, ${PUNJAB_FEE_TAG}` : ""}
+                  {rate ? `, ${rate.tag}` : ""}
                 </small>
               </span>
             ))
@@ -229,11 +230,21 @@ export default async function ComparePage({ searchParams }: Props) {
                 ))}
               </table>
             </div>
-            {picked.some((c) => c.courses.some(isPunjabRate)) && (
-              <p className={s.feeNote}>
-                <b>{PUNJAB_FEE_TAG}:</b> {PUNJAB_FEE_NOTE}
+            {stateRatesOf(picked).map((rate) => (
+              <p key={rate.tag} className={s.feeNote}>
+                <b>{rate.tag}:</b> {rate.note}
               </p>
-            )}
+            ))}
+            {picked.map((c) => {
+              const note = c.courses.map(ownFeeNote).find(Boolean);
+              return (
+                note && (
+                  <p key={c.slug} className={s.feeNote}>
+                    <b>{c.name}, from its fee sheet:</b> {note}
+                  </p>
+                )
+              );
+            })}
             {/* Only when the table shows at least one fee figure */}
             {picked.some((c) => c.courses.some((k) => feeLines(k).length > 0)) && (
               <p className={s.note}>

@@ -85,7 +85,7 @@ export async function GET() {
     "",
     "- Every fact on a college, exam, update or study-abroad page comes from an official source (the college's or exam body's own website, UGC, AICTE, NAAC, NIRF, a government page, or the organisation's own post).",
     "- Each fact shows its source link and the date we last checked it. Please cite the page and that date.",
-    "- Only checked (verified) entries are published; anything we could not confirm says \"Not available yet\" or \"Coming soon\". Fees are shown exactly as published, for the year shown: by the college, or for Punjab B.Sc. Nursing colleges the provisional Punjab Government tuition printed in the BFUHS prospectus (counselling seats only).",
+    "- Only checked (verified) entries are published; anything we could not confirm says \"Not available yet\" or \"Coming soon\". Fees are shown exactly as published, for the year shown: by the college, or for some B.Sc. Nursing colleges the provisional tuition set by the state government (Punjab: printed in the BFUHS prospectus, counselling seats only; Haryana: printed in the Haryana Government Gazette). Each such fee is labelled with the government's name.",
     "- We do not publish ratings, rankings of our own, or reviews.",
     "",
     ...sections

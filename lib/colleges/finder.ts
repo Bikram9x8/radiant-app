@@ -1,6 +1,6 @@
 // The college list's name search, lowest fee and sort order. Pure functions (server and client).
 import { inr } from "./format";
-import { isPunjabRate } from "./regulated-fee";
+import { stateRate, yearFeeUnit } from "./regulated-fee";
 import type { CollegeView, CourseView, SourceRef } from "./types";
 
 /** "A.P.S. College" and "aps college" compare as equal: lower case, no dots or apostrophes, single spaces */
@@ -27,11 +27,11 @@ export function matchesName(c: Pick<CollegeView, "name" | "shortName" | "city">,
 export type ShownFee = {
   /** Exactly as stored: "₹45,000" */
   amount: string;
-  /** "per year", "per semester" or "for the full course" */
+  /** "per year", "per semester", "for the full course" (or the college's own words: "for 1st Year") */
   unit: string;
   year: string | null;
-  /** Set by the Punjab Government, not published by the college */
-  punjabRate: boolean;
+  /** "Punjab Government rate": set by a state government, not published by the college; else null */
+  rateTag: string | null;
   /** Only for ordering colleges, never shown: about what one year costs */
   order: number;
 };
@@ -40,9 +40,9 @@ export type ShownFee = {
 // Only fees with an official source count.
 export function courseFee(k: CourseView): { shown: ShownFee; src: SourceRef } | null {
   if (!k.src.fee) return null;
-  const base = { year: k.feeYear, punjabRate: isPunjabRate(k) };
+  const base = { year: k.feeYear, rateTag: stateRate(k)?.tag ?? null };
   const fee = (amount: number, unit: string, order: number) => ({ shown: { ...base, amount: inr(amount), unit, order }, src: k.src.fee! });
-  if (k.feePerYearInr) return fee(k.feePerYearInr, "per year", k.feePerYearInr);
+  if (k.feePerYearInr) return fee(k.feePerYearInr, yearFeeUnit(k), k.feePerYearInr);
   if (k.feePerSemesterInr) return fee(k.feePerSemesterInr, "per semester", k.feePerSemesterInr * 2);
   if (k.totalFeeInr) return fee(k.totalFeeInr, "for the full course", k.totalFeeInr / (k.durationYears || 1));
   return null;

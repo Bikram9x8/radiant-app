@@ -5,7 +5,6 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import s from "./landing.module.css";
 import { usePrefersReducedMotion } from "@/components/brand/usePrefersReducedMotion";
 import type { FinderCollege } from "@/lib/colleges/list-view";
-import { PUNJAB_FEE_TAG } from "@/lib/colleges/regulated-fee";
 import { place } from "@/lib/colleges/format";
 import { examSlug } from "@/lib/colleges/exams";
 import { lowestFee } from "@/lib/colleges/finder";
@@ -214,10 +213,10 @@ export default function CollegeFinderPass({
                     <small>{[place(c), c.type].filter(Boolean).join(" · ")}</small>
                   </div>
                   {/* Without a fee the text may wrap, so it doesn't squeeze the college name on phones */}
-                  <div className={s.fee} style={fee ? (fee.punjabRate ? { whiteSpace: "normal", maxWidth: "7.5em" } : undefined) : { whiteSpace: "normal", maxWidth: "7.5em", fontSize: "13px" }}>
+                  <div className={s.fee} style={fee ? (fee.rateTag ? { whiteSpace: "normal", maxWidth: "7.5em" } : undefined) : { whiteSpace: "normal", maxWidth: "7.5em", fontSize: "13px" }}>
                     {fee ? `from ${fee.amount}` : "Fee: see college page"}
                     {fee && <em>{`${fee.unit}${fee.year ? `, ${fee.year}` : ""}`}</em>}
-                    {fee?.punjabRate && <em>{PUNJAB_FEE_TAG}</em>}
+                    {fee?.rateTag && <em>{fee.rateTag}</em>}
                   </div>
                 </li>
               );

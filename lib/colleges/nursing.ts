@@ -5,7 +5,7 @@
 // exam source, so each one still links to the official page it came from.
 import { feeLines, inr, place, seatsLabel, sourceName } from "./format";
 import { collegeChips, monogram } from "./card";
-import { isPunjabRate } from "./regulated-fee";
+import { rateSourceName, stateRate, stateRatesOf, type StateRate } from "./regulated-fee";
 import type { CollegeView, CourseView, SourceRef } from "./types";
 
 export const NURSING_PATH = "/colleges/course/bsc-nursing";
@@ -73,6 +73,8 @@ const IPU_SEATS: SourceRef = { url: "https://www.ipu.ac.in/Pubinfo2026/nt3108202
 
 /** A clear name for the admission bodies' pages, otherwise the usual source name */
 export function nursingSourceName(src: SourceRef, c: Pick<CollegeView, "name" | "shortName" | "officialWebsite">) {
+  const rateName = rateSourceName(src.url);
+  if (rateName) return rateName;
   if (isBfuhs(src)) return "BFUHS PPMET-2026 prospectus (PDF)";
   if (src.url === UHSR_FAQ.url) return "UHSR CET-2026 counselling FAQ (PDF)";
   if (src.url === IPU_BROCHURE.url) return "GGSIPU admission brochure 2026, chapter 1 (PDF)";
@@ -186,20 +188,19 @@ export type NursingFacts = {
   routes: AdmissionRoute[];
   /** Courses that show a published fee */
   withFee: number;
-  /** Courses that show the Punjab Government tuition (BFUHS prospectus), its amounts by college type, and its source */
-  punjabRate: { courses: number; amounts: string; src: SourceRef } | null;
+  /** Each state government's tuition shown here: how many courses show it, its amounts by college type, its source */
+  stateRates: { rate: StateRate; courses: number; amounts: string; src: SourceRef }[];
   girls: string[];
   /** The latest date any eligibility or exam fact here was checked (YYYY-MM-DD) */
   checked: string | null;
 };
 
-function punjabRate(rows: NursingRow[]): NursingFacts["punjabRate"] {
-  const hits = rows.filter((r) => isPunjabRate(r.course));
-  if (!hits.length) return null;
+function stateRateFacts(rows: NursingRow[], rate: StateRate): NursingFacts["stateRates"][number] {
+  const hits = rows.filter((r) => stateRate(r.course) === rate);
   const byType = new Map(hits.map((r) => [r.college.type?.trim().toLowerCase() || "other", r.course.feePerYearInr!]));
   const amounts = [...byType.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([t, fee]) => `${inr(fee)} a year at ${t} colleges`);
   const latest = hits.map((r) => r.course.src.fee!).sort((a, b) => (a.checked ?? "").localeCompare(b.checked ?? "")).at(-1)!;
-  return { courses: hits.length, amounts: andList(amounts), src: latest };
+  return { rate, courses: hits.length, amounts: andList(amounts), src: latest };
 }
 
 export function nursingFacts(rows: NursingRow[]): NursingFacts {
@@ -216,7 +217,7 @@ export function nursingFacts(rows: NursingRow[]): NursingFacts {
     eligibility: punjabEligibility(rows),
     routes: admissionRoutes(rows),
     withFee: rows.filter((r) => feeLines(r.course).length > 0).length,
-    punjabRate: punjabRate(rows),
+    stateRates: stateRatesOf(rows.map((r) => r.college)).map((rate) => stateRateFacts(rows, rate)),
     girls: [...new Set(rows.filter((r) => girlsOnly(r.course)).map((r) => r.college.name))],
     checked: dates.at(-1) ?? null,
   };
@@ -261,14 +262,15 @@ export function nursingHits(rows: NursingRow[]): NursingHit[] {
   });
 }
 
-/** The fees in plain words once the Punjab Government rates are stored: whose rate, for which seats, and the rest */
-function punjabRateText(f: NursingFacts, p: NonNullable<NursingFacts["punjabRate"]>): string {
-  const own = f.withFee - p.courses;
+/** The fees in plain words once state government rates are stored: whose rate, for which seats, and the rest */
+function stateRateText(f: NursingFacts): string {
+  const own = f.withFee - f.stateRates.reduce((n, r) => n + r.courses, 0);
   const none = f.courses - f.withFee;
   return [
-    `Punjab Government tuition is ${p.amounts}, for seats filled through BFUHS counselling (PPMET).`,
-    `This is the session 2025 rate and is provisional: the BFUHS PPMET-2026 prospectus says the 2026 notification is still to come. NRI fees differ; the prospectus does not give a separate management-quota fee.`,
-    `${p.courses} Punjab ${p.courses === 1 ? "course shows" : "courses show"} this rate.`,
+    ...f.stateRates.flatMap((r) => [
+      r.rate.about(r.amounts),
+      `${r.courses} ${r.rate.state} ${r.courses === 1 ? "course shows" : "courses show"} this rate.`,
+    ]),
     own ? `${own} other ${own === 1 ? "course shows a fee its college publishes" : "courses show a fee their college publishes"}.` : "",
     none ? `The remaining ${none} ${none === 1 ? "says" : "say"} “Not available yet”.` : "",
   ]
@@ -278,7 +280,7 @@ function punjabRateText(f: NursingFacts, p: NonNullable<NursingFacts["punjabRate
 
 /** The fees line: Punjab's notification status (BFUHS prospectus) where Punjab colleges are listed, and the count */
 export function nursingFeeText(f: NursingFacts): string {
-  if (f.punjabRate) return punjabRateText(f, f.punjabRate);
+  if (f.stateRates.length) return stateRateText(f);
   const count = `${f.withFee} of ${f.courses} courses show a published fee`;
   return f.states.includes("Punjab")
     ? `Punjab's fee notification for the 2026 session is not out yet: the BFUHS PPMET-2026 prospectus prints only the provisional 2025 fees. So most fees here show “Not available yet” (${count}).`
@@ -303,8 +305,8 @@ export function nursingFaq(f: NursingFacts): { q: string; a: string }[] {
   }
   out.push({
     q: "What is the B.Sc. Nursing fee?",
-    a: f.punjabRate
-      ? punjabRateText(f, f.punjabRate)
+    a: f.stateRates.length
+      ? stateRateText(f)
       : f.states.includes("Punjab")
       ? `Punjab's fee notification for the 2026 session is not out yet (the BFUHS PPMET-2026 prospectus prints only the provisional 2025 fees), so most fees here show "Not available yet". ${f.withFee} of ${f.courses} courses show a published fee.`
       : `Fees show only where an official page publishes them for the 2026 session, so most show "Not available yet". ${f.withFee} of ${f.courses} courses show a published fee.`,

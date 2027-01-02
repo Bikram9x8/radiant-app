@@ -201,12 +201,10 @@ export default async function NursingPage() {
               <dt>Fees</dt>
               <dd>
                 {nursingFeeText(f)}
-                {f.punjabRate ? (
-                  <Src
-                    url={f.punjabRate.src.url}
-                    name={nursingSourceName(f.punjabRate.src, rows[0].college)}
-                    checked={f.punjabRate.src.checked}
-                  />
+                {f.stateRates.length ? (
+                  f.stateRates.map((r) => (
+                    <Src key={r.src.url} url={r.src.url} name={nursingSourceName(r.src, rows[0].college)} checked={r.src.checked} />
+                  ))
                 ) : (
                   elig && <Src url={elig.src.url} name={elig.srcName} checked={elig.src.checked} />
                 )}
