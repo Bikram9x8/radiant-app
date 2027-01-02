@@ -384,9 +384,9 @@ function parseCourse(row: Row, L: Record<string, string[]>): CourseData | null {
   if (t && dur && ((y && t === y * dur) || (s && t === s * 2 * dur)))
     warn(where, `total_fee_inr (${t}) equals the yearly/semester fee × duration: make sure the official page states the total itself`);
   if ((y || s || t) && !c.feeYear) err(where, "a fee is filled in but fee_year is empty (e.g. 2026-27)");
-  // "2026-27", or "2025 (provisional)" for a government rate that may still change; nothing else
-  if (c.feeYear && !/^\d{4}(-\d{2}| \(provisional\))$/.test(c.feeYear as string))
-    err(where, `fee_year "${c.feeYear}" must look like 2026-27 or 2025 (provisional)`);
+  // "2026-27", or "2025 (provisional)" / "2026-27 (provisional)" for a government rate that may still change; nothing else
+  if (c.feeYear && !/^\d{4}(-\d{2}|(-\d{2})? \(provisional\))$/.test(c.feeYear as string))
+    err(where, `fee_year "${c.feeYear}" must look like 2026-27, 2025 (provisional) or 2026-27 (provisional)`);
 
   const raw = row.text("course_checked");
   group(where, "Course details", [c.level, c.stream, c.specialization, c.durationYears, c.mode, c.seats],

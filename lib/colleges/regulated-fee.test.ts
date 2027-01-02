@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { courseFee, lowestFee as lowest } from "./finder";
 import { feeLines } from "./format";
 import { nursingFacts, nursingFaq, nursingFeeText, nursingRows } from "./nursing";
-import { isPunjabRate, PUNJAB_FEE_URL } from "./regulated-fee";
+import { HARYANA_FEE_URL, MM_MULLANA_FEE_URL, ownFeeNote, PUNJAB_FEE_URL, stateRate } from "./regulated-fee";
 import { coursesJsonLd } from "./seo";
 import type { CollegeView, CourseView } from "./types";
 
@@ -24,16 +24,16 @@ const own = college("o", "Private", course(150000, "https://college.example/fees
 const none = college("n", "Private", course(null, null));
 
 test("only a fee from the BFUHS prospectus is the Punjab rate", () => {
-  assert.equal(isPunjabRate(govt.courses[0]), true);
-  assert.equal(isPunjabRate(own.courses[0]), false);
-  assert.equal(isPunjabRate(course(null, PUNJAB_FEE_URL)), false);
+  assert.equal(stateRate(govt.courses[0])?.state, "Punjab");
+  assert.equal(stateRate(own.courses[0]), null);
+  assert.equal(stateRate(course(null, PUNJAB_FEE_URL)), null);
 });
 
 test("the Punjab rate is labelled as tuition, other fees as before", () => {
   assert.deepEqual(feeLines(priv.courses[0]), [{ amount: "₹63,800", label: "Tuition per year" }]);
   assert.deepEqual(feeLines(own.courses[0]), [{ amount: "₹1,50,000", label: "Fee per year" }]);
-  assert.equal(lowestFee(priv.courses)?.punjabRate, true);
-  assert.equal(lowestFee(own.courses)?.punjabRate, false);
+  assert.equal(lowestFee(priv.courses)?.rateTag, "Punjab Government rate");
+  assert.equal(lowestFee(own.courses)?.rateTag, null);
 });
 
 test("search-engine data says whose rate it is and that it is provisional", () => {
@@ -53,4 +53,37 @@ test("nursing page: with Punjab rates the text states them; without, it still sa
   }
   const before = nursingFeeText(nursingFacts(nursingRows([own, none])));
   assert.match(before, /most fees here show “Not available yet” \(1 of 2 courses/);
+});
+
+const haryana = (slug: string, type: string, fee: number) =>
+  college(slug, type, { ...course(fee, HARYANA_FEE_URL), feeYear: "2026-27 (provisional)" }, "Haryana");
+const hGovt = haryana("hg", "Government", 20000);
+const hPriv = haryana("hp", "Private", 60000);
+
+test("the Haryana rate is labelled as tuition, with its own government's name", () => {
+  assert.equal(stateRate(hPriv.courses[0])?.tag, "Haryana Government rate");
+  assert.match(stateRate(hPriv.courses[0])!.note, /2026-27.*affiliated to Pt\. B\.D\. Sharma UHS Rohtak\. Provisional/);
+  assert.equal(stateRate(hPriv.courses[0])!.page("Private"), "page 2460");
+  assert.equal(stateRate(hGovt.courses[0])!.page("Government"), "page 2458");
+  assert.deepEqual(feeLines(hPriv.courses[0]), [{ amount: "₹60,000", label: "Tuition per year" }]);
+  assert.match(JSON.stringify(coursesJsonLd(hPriv)), /Tuition per year, 2026-27 \(provisional\), Haryana Government rate/);
+});
+
+test("nursing page: both states' rates are stated, and neither is counted as a college's own fee", () => {
+  const text = nursingFeeText(nursingFacts(nursingRows([govt, priv, hGovt, hPriv, own, none])));
+  assert.match(text, /Punjab Government tuition is ₹51,000 a year at government colleges and ₹63,800 a year at private colleges/);
+  assert.match(text, /2 Punjab courses show this rate/);
+  assert.match(text, /Haryana Government tuition is ₹20,000 a year at government colleges and ₹60,000 a year at private colleges/);
+  assert.match(text, /2 Haryana courses show this rate/);
+  assert.match(text, /1 other course shows/);
+  assert.match(text, /The remaining 1 says/);
+});
+
+test("MM Mullana's fee keeps its fee sheet's words", () => {
+  const mm = course(180000, MM_MULLANA_FEE_URL);
+  assert.deepEqual(feeLines(mm), [{ amount: "₹1,80,000", label: "Fee for 1st Year" }]);
+  assert.equal(courseFee(mm)?.shown.unit, "for 1st Year");
+  assert.equal(stateRate(mm), null);
+  assert.match(ownFeeNote(mm)!, /Tuition fee increases @ 7% per annum/);
+  assert.equal(ownFeeNote(own.courses[0]), null);
 });
