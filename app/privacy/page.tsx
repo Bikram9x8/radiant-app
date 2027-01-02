@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <div className="max-w-3xl mx-auto px-6 py-16">
       <div className="glass rounded-[18px] p-8">
         <h1 className="mb-3 font-display text-[40px] leading-[0.95] font-extrabold uppercase text-ink sm:text-5xl">Privacy <span className="font-serif font-normal normal-case italic text-teal">policy</span></h1>
-        <p className="text-sm text-muted mb-2">Last updated: July 2026</p>
+        <p className="text-sm text-muted mb-2">Last updated: January 2027</p>
         <p className="text-sm text-ink-2 mb-8">UrNextMove is operated by Radiant Educations.</p>
 
         <div className="flex flex-col gap-6 text-ink-2 text-sm leading-relaxed">
@@ -65,7 +65,8 @@ export default function PrivacyPage() {
             <h2 className="mb-2 font-display text-[22px] leading-tight font-extrabold uppercase tracking-[0.01em] text-ink">6. Cookies</h2>
             <p>
               We use essential cookies to keep you logged in and to maintain your session. We do not use
-              third-party advertising cookies.
+              third-party advertising cookies. We count page visits with Vercel Web Analytics, without cookies, to see
+              which pages are used.
             </p>
           </section>
 
