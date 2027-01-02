@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import { SITE_URL } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 
 // Fonts are self-hosted from app/fonts (woff2, committed), so builds never download from Google
 // Fonts. The files are the official google/fonts sources (OFL), subset with fonttools to the same
@@ -113,6 +114,8 @@ export default function RootLayout({
           {children}
           <Footer />
         </Providers>
+        {/* Vercel Web Analytics: counts page visits without cookies */}
+        <Analytics />
       </body>
     </html>
   );
